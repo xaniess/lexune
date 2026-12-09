@@ -32,6 +32,10 @@ jobs:
           path: WordOfTheDay/LexiconResources
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Select Xcode 26
+        run: bash scripts/select_xcode26.sh
+      - name: Fetch bundled OFL variable fonts
+        run: bash scripts/fetch_fonts.sh
       - name: Generate project
         run: |
           bash scripts/check_appgroup_sync.sh
