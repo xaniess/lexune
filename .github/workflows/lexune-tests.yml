@@ -41,6 +41,8 @@ jobs:
         with:
           name: lexune-dictionary
           path: WordOfTheDay/LexiconResources
+      - name: Select Xcode 26
+        run: bash scripts/select_xcode26.sh
       - name: Install XcodeGen
         run: brew install xcodegen
 
