@@ -9,7 +9,7 @@ PY=.venv/bin/python
 "$PY" -m unittest discover -s scripts/lexicon
 "$PY" scripts/lexicon/build_lexicon.py --output build/lexicon.sqlite
 "$PY" scripts/lexicon/import_wordnet.py --database build/lexicon.sqlite --download
-"$PY" scripts/lexicon/select_candidates.py --database build/lexicon.sqlite --output build/english-candidates.csv
+"$PY" scripts/lexicon/select_candidates.py --database build/lexicon.sqlite --output build/english-candidates.csv --rare-per-tier 1500
 "$PY" scripts/lexicon/import_candidates.py --database build/lexicon.sqlite --candidates build/english-candidates.csv
 mkdir -p WordOfTheDay/LexiconResources
 cp build/lexicon.sqlite WordOfTheDay/LexiconResources/lexicon.sqlite
