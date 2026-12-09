@@ -14,6 +14,9 @@ struct RootView: View {
                     TodayView()
                         .tabItem { Label("Today", systemImage: "sun.max.fill") }
                         .tag(AppModel.Tab.today)
+                    LexiconView()
+                        .tabItem { Label("Lexicon", systemImage: "book") }
+                        .tag(AppModel.Tab.lexicon)
                     PracticeView()
                         .tabItem { Label("Practice", systemImage: "star.fill") }
                         .tag(AppModel.Tab.practice)
