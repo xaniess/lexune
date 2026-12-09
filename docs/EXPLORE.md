@@ -116,3 +116,43 @@ D. Integrate the crimson editorial visual pass and native Liquid Glass.
 E. Preflight compilation and simulator/device validation before release.
 
 No runtime code or feature verification is implied by this specification.
+
+
+## Revision 2: vocabulary growth and the library metaphor
+
+The owner clarified that expanding vocabulary is the primary objective, not merely
+finding a familiar synonym. Explore defaults to a discovery-oriented ranking:
+first establish semantic relevance at the individual sense level, then elevate
+unfamiliar, uncommon and obscure words that actually fit. Preserve exact-word
+lookup as a distinct intent. Offer balanced discovery (default), rare/obscure
+and closest meaning ranking controls. Never sacrifice semantic accuracy to
+rarity. Do not treat low corpus frequency as proof of difficulty or unfamiliarity;
+use observed frequency, register labels and explicit known-word feedback
+separately. Unknown frequency is not proof of rarity. Avoid known words in
+discovery where enough relevant alternatives exist, but preserve direct lookup.
+Label archaic, obsolete, dialectal, technical and borrowed terms accurately.
+Show useful distinctions and source-backed meanings; do not invent words.
+If the relevant rare-word pool is exhausted, say so instead of padding results.
+
+The current candidate pipeline filters out Zipf values below 2 and forms
+outside lowercase ASCII, so it cannot satisfy the obscure vocabulary requirement
+by itself. Evaluate a separate rare-word source and import path, including
+Wiktionary/Kaikki and appropriate historical lexical sources, with license,
+sense and usage-label validation. Do not discard infrequent words solely for
+lack of wordfreq coverage. Keep automated discovery approval separate from
+searchable dictionary entries. Evaluate rare relevant results and novelty
+alongside precision on the reverse-dictionary benchmark, including cases with
+no valid rare match. No invented corpus sizes or quality guarantees.
+
+Explore's category presentation will use a book/library metaphor inspired by
+the owner's previously shared record-app reel. The original reel's book
+interaction has not been recovered; exact motion and layout remain pending
+reference inspection. Provisional direction: typographic book covers or spines,
+quiet crimson/white/ink materials, open-to-reading transition, accessible list
+alternative, and locally saved reading position. Built-in categories and
+custom saved semantic queries can be volumes; custom titles and covers are
+proposed, not approved details. Keep fast search available without opening a
+book. Page turn is optional and must respect Reduce Motion; no simulated glass
+on paper. The library is a visual layer over the same search and category engine,
+not a separate database. These additions are design requirements, not shipped
+features.
