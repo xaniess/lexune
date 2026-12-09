@@ -11,5 +11,6 @@ PY=.venv/bin/python
 "$PY" scripts/lexicon/import_wordnet.py --database build/lexicon.sqlite --download
 "$PY" scripts/lexicon/select_candidates.py --database build/lexicon.sqlite --output build/english-candidates.csv --rare-per-tier 1500
 "$PY" scripts/lexicon/import_candidates.py --database build/lexicon.sqlite --candidates build/english-candidates.csv
+"$PY" scripts/lexicon/annotate_seed_frequencies.py --database build/lexicon.sqlite
 mkdir -p WordOfTheDay/LexiconResources
 cp build/lexicon.sqlite WordOfTheDay/LexiconResources/lexicon.sqlite
