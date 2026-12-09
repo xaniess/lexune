@@ -58,7 +58,7 @@ struct LexiconView: View {
     }
 }
 
-private struct LexiconDetailView: View {
+struct LexiconDetailView: View {
     @EnvironmentObject private var model: AppModel
     let entry: LexiconDatabase.Entry
     @State private var senses: [LexiconDatabase.Sense] = []
