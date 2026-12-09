@@ -217,3 +217,24 @@ Added ranking, volume-validation and bundled-database regression tests.
 Standalone ranking assertions were checked using the same logic on Linux;
 Xcode, SwiftUI rendering, full XCTest suite, live latency and physical-device
 behavior remain unverified. No IPA build was triggered.
+
+
+## Revision 5: rare selection and native material prototype
+
+Added opt-in measured rare frequency tiers (Zipf [1,1.5) and [1.5,2)),
+enabled in CI at 1,500 per tier, and source-aware seed frequency annotation.
+Unmeasured forms remain excluded from this frequency selection path; separate
+rare source ingestion remains outstanding. A MiniLM full-corpus benchmark
+is available for development evaluation, not integrated into runtime search.
+The uniqueness slider still reranks lexical results, and no actual
+distribution target or global widget preference is enforced yet.
+
+The shelf now separates front cover and spine faces, rotates each with
+perspective, and animates the layout width. This is a visual prototype,
+not a physical book simulation or a page curl. The system tab bar is
+allowed to render natively on iOS 26, and availability-aware native glass
+button styles are used for initial Explore and Discover actions. Older iOS
+and reduced transparency use ordinary controls. Xcode 26 selection and
+production font fetching are added to CI. Full crimson styling, the complete
+Book Flip interaction, semantic model evaluation, and iOS validation remain
+outstanding. No IPA or preflight run has been initiated in this batch.
