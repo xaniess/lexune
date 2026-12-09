@@ -37,6 +37,7 @@ final class AppModel: ObservableObject {
     /// (secondary, opt-in) Study affordance.
     @Published private(set) var dueCount: Int = 0
     @Published private(set) var widgetPreferences: WidgetPreferences = .default
+    @Published private(set) var widgetRotationHours: Int = 24
     /// Set when Practice asks to focus a specific saved word — a single-word
     /// takeover on Today. Widget taps deliberately do *not* set this (see
     /// `openDailyWord`); they land on the normal multi-language pager instead.
@@ -79,6 +80,7 @@ final class AppModel: ObservableObject {
         self.difficultyMarks = store.difficultyMarks
         self.todaysWords = service.todaysWords(store: store)
         self.widgetPreferences = store.widgetPreferences
+        self.widgetRotationHours = store.widgetRotationHours
         recomputeDue()
         #if DEBUG
         applyLaunchTabSelection()
@@ -96,6 +98,7 @@ final class AppModel: ObservableObject {
         difficultyMarks = store.difficultyMarks
         syncLanguageState()
         widgetPreferences = store.widgetPreferences
+        widgetRotationHours = store.widgetRotationHours
         recomputeDue()
     }
 
@@ -131,6 +134,12 @@ final class AppModel: ObservableObject {
     func setWidgetPreferences(_ preferences: WidgetPreferences) {
         widgetPreferences = preferences
         store.widgetPreferences = preferences
+        WidgetReloader.reload()
+    }
+
+    func setWidgetRotationHours(_ hours: Int) {
+        store.widgetRotationHours = hours
+        widgetRotationHours = store.widgetRotationHours
         WidgetReloader.reload()
     }
 
@@ -391,7 +400,8 @@ final class AppModel: ObservableObject {
     func openDailyWord(id: Int) {
         selectedTab = .today
         guard let language = service.word(id: id)?.language else { return }
-        if enabledLanguages.contains(language) {
+        if enabledLanguages.contains(language),
+           todaysWords.contains(where: { $0.id == id }) {
             focusedWordID = nil
             backToToday(language)     // show today's word, not an in-app exploration
             todayLanguage = language
@@ -401,7 +411,7 @@ final class AppModel: ObservableObject {
     }
 
     func handle(url: URL) {
-        guard url.scheme == "wordoftheday" else { return }
+        guard url.scheme == "lexune" || url.scheme == "wordoftheday" else { return }
         if url.host == "word", let id = Int(url.lastPathComponent) {
             openDailyWord(id: id)
         }
