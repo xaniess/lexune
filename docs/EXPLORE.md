@@ -124,8 +124,7 @@ The owner clarified that expanding vocabulary is the primary objective, not mere
 finding a familiar synonym. Explore defaults to a discovery-oriented ranking:
 first establish semantic relevance at the individual sense level, then elevate
 unfamiliar, uncommon and obscure words that actually fit. Preserve exact-word
-lookup as a distinct intent. Offer balanced discovery (default), rare/obscure
-and closest meaning ranking controls. Never sacrifice semantic accuracy to
+lookup as a distinct intent. Offer a continuous Uniqueness slider with a balanced default, as specified in revision 3 below; it replaces the earlier three-mode selector. Never sacrifice semantic accuracy to
 rarity. Do not treat low corpus frequency as proof of difficulty or unfamiliarity;
 use observed frequency, register labels and explicit known-word feedback
 separately. Unknown frequency is not proof of rarity. Avoid known words in
@@ -156,3 +155,34 @@ book. Page turn is optional and must respect Reduce Motion; no simulated glass
 on paper. The library is a visual layer over the same search and category engine,
 not a separate database. These additions are design requirements, not shipped
 features.
+
+
+## Revision 3: continuous uniqueness preference
+
+Use one accessible Uniqueness slider from Everyday through Balanced to Obscure
+instead of the three-mode ranking selector. Proposed default: 60/100, favoring
+vocabulary growth while preserving a mix of practical and less familiar words.
+The numeric scale is a preference, not a measured rarity score. Do not equate
+rarity, difficulty, usefulness, or personal familiarity.
+
+Apply the preference to Discover, category volumes, and phrase-to-word Explore
+results. Exact and prefix word lookup must not be distorted by it. Store a global
+default locally, with optional per-search/volume override; never change the
+user's learning difficulty automatically. Widgets and notifications can inherit
+the global preference once a validated broader discovery pool is available.
+Keep semantic relevance as a hard prerequisite in Explore: retrieve relevant
+senses first, then diversify and rerank eligible words. Favor a mix of frequency
+bands and unfamiliar words rather than sorting exclusively by rarity. At high
+settings, make genuinely obscure but relevant senses more prominent without
+inventing matches or padding sparse results. Unknown frequency stays unknown;
+usage labels and personal known-word history remain separate signals. Explicit
+known-word feedback can downrank familiar items without hiding direct lookup.
+
+Provisional balanced mix for a sufficiently large eligible pool: roughly 30%
+everyday/practical, 50% uncommon, 20% rare. These are soft sampling targets,
+not fixed percentages or measured results; redistribute when a band lacks
+relevant entries. Tune against a fixed relevance and novelty evaluation set.
+Include tests for all slider endpoints, monotonic aggregate rarity preference,
+exact lookup invariance, sparse result pools, persistence and accessible labels.
+Use a native slider with crimson tint and qualitative endpoint labels; allow
+reset to default. This is a design decision, not implemented runtime behavior.
