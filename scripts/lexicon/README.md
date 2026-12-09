@@ -75,3 +75,21 @@ applicable attribution/share-alike requirements for redistributed derived data:
 https://github.com/rspeer/wordfreq/blob/master/NOTICE.md .
 The candidate file remains local under build/. No public redistribution is
 planned. Fixture tests need neither external package nor internet.
+
+## Import expansion candidates into the development dictionary
+
+After generating the candidate CSV, run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/lexicon/import_candidates.py --database build/lexicon.sqlite --candidates build/english-candidates.csv
+```
+
+The importer reads exact OEWN lemmas, stores their definitions, parts of speech
+and synset identifiers, and records the frequency data source. Unreviewed
+entries and senses live in separate candidate tables, with no difficulty
+assignment. The curated entries and senses are unchanged. Re-importing replaces
+only the candidate snapshot in a transaction, and errors roll it back.
+Candidate IDs use the same stable hashing rule as the seed corpus, with collision
+checks. This is a development database, not yet the iOS runtime dictionary.
+The next milestone is an offline lookup layer and a deliberate approval path
+for discovery. Live import and iOS integration are not yet verified.
