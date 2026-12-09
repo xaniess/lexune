@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Onboarding gate + the three-tab shell. Mirrors the family pattern: an
+/// Onboarding gate + the four-tab shell. Mirrors the family pattern: an
 /// `@AppStorage`-style completion flag (here on the shared store) flips between
 /// onboarding and the app.
 struct RootView: View {
@@ -12,10 +12,10 @@ struct RootView: View {
             if model.onboardingComplete {
                 TabView(selection: $model.selectedTab) {
                     TodayView()
-                        .tabItem { Label("Today", systemImage: "sun.max.fill") }
+                        .tabItem { Label("Discover", systemImage: "sun.max.fill") }
                         .tag(AppModel.Tab.today)
-                    LexiconView()
-                        .tabItem { Label("Lexicon", systemImage: "book") }
+                    ExploreView()
+                        .tabItem { Label("Explore", systemImage: "book") }
                         .tag(AppModel.Tab.lexicon)
                     PracticeView()
                         .tabItem { Label("Practice", systemImage: "star.fill") }
