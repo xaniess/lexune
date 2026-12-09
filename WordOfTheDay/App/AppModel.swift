@@ -38,9 +38,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var dueCount: Int = 0
     @Published private(set) var widgetPreferences: WidgetPreferences = .default
     @Published private(set) var widgetRotationHours: Int = 24
-    /// Set when Practice asks to focus a specific saved word — a single-word
-    /// takeover on Today. Widget taps deliberately do *not* set this (see
-    /// `openDailyWord`); they land on the normal multi-language pager instead.
+    /// A single-word view on Today, used for saved words and rotating-widget
+    /// links that differ from the canonical daily word.
     @Published var focusedWordID: Int?
     /// The language fronted on the Today pager. Bound to the pager's selection and
     /// steered by widget taps so tapping a language's widget opens that language.
