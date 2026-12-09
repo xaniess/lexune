@@ -13,9 +13,8 @@ python -m unittest discover -s scripts/lexicon
 python scripts/lexicon/build_lexicon.py --output build/lexicon.sqlite
 ```
 
-The database is a development artifact, not yet bundled or read by SwiftUI.
-The original JSON corpus remains the runtime source until a tested migration
-exists. Existing saved words and FSRS state must continue resolving to the same
+The database is generated and bundled for the v0.0.4 SwiftUI Lexicon tab by the build workflow; iOS validation is pending.
+The original JSON corpus remains the source for discovery and learning. Existing saved words and FSRS state must continue resolving to the same
 IDs after migration.
 
 Next source adapters: Open English WordNet (senses and relations), Wiktionary
@@ -90,6 +89,23 @@ entries and senses live in separate candidate tables, with no difficulty
 assignment. The curated entries and senses are unchanged. Re-importing replaces
 only the candidate snapshot in a transaction, and errors roll it back.
 Candidate IDs use the same stable hashing rule as the seed corpus, with collision
-checks. This is a development database, not yet the iOS runtime dictionary.
-The next milestone is an offline lookup layer and a deliberate approval path
-for discovery. Live import and iOS integration are not yet verified.
+checks. Windows live import verified: 12,000 candidates, zero skipped, 36,169 candidate senses. The offline lookup layer is now implemented in SwiftUI; iOS validation and discovery approval remain outstanding.
+
+## Bundle the offline dictionary
+
+Both manual GitHub workflows regenerate the database on Linux using the pinned
+dependencies in prepare_app_dictionary.sh, then transfer just the SQLite file
+to the macOS runner. The widget continues using the smaller JSON seed corpus.
+The device build checks that the database exists in the app and not the widget.
+
+For a local Windows development copy (after the previous import succeeded):
+
+```powershell
+Copy-Item build/lexicon.sqlite WordOfTheDay/LexiconResources/lexicon.sqlite
+```
+
+Generated databases are ignored by Git. The new Lexicon tab reads the bundle
+in read-only mode and searches English entries and candidates by prefix, displays
+definitions with source labels, and links same-sense synonyms inside each pool.
+Candidate entries are not yet eligible for saving or spaced repetition.
+The original JSON learning corpus and user-state IDs are untouched.
