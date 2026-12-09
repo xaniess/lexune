@@ -163,6 +163,44 @@ final class DailySelectorTests: XCTestCase {
         XCTAssertEqual(selector.dayIndex(installDate: install, on: Fixtures.day(2025, 12, 1)), 0)
     }
 
+    // MARK: lexūne rotating widget
+
+    func test_rotationKeepsWordWithinSlotAndAdvancesAtBoundary() {
+        let corpus = Fixtures.corpus(perBand: 30)
+        func at(_ hour: Double) -> Word? {
+            selector.rotatingWord(on: install.addingTimeInterval(hour * 3600),
+                                  installDate: install, salt: 42, band: 1,
+                                  corpus: corpus, hours: 3)
+        }
+        XCTAssertNotNil(at(0))
+        XCTAssertEqual(at(0), at(2.99))
+        XCTAssertNotEqual(at(0), at(3))
+        XCTAssertEqual(at(3)?.band, 1)
+        XCTAssertEqual(selector.nextRotation(after: install.addingTimeInterval(60),
+                                             installDate: install, hours: 3),
+                       install.addingTimeInterval(10800))
+    }
+
+    func test_dailyRotationPreservesOriginalWord() {
+        let corpus = Fixtures.corpus()
+        let date = install.addingTimeInterval(90000)
+        XCTAssertEqual(selector.rotatingWord(on: date, installDate: install, salt: 42,
+                                              band: 1, corpus: corpus, hours: 24),
+                       selector.word(on: date, installDate: install, salt: 42,
+                                     band: 1, corpus: corpus))
+    }
+
+    func test_hourlyRotationCoversPoolWithoutRepeatWithinCycle() {
+        let corpus = Fixtures.corpus(perBand: 12)
+        let ids = (0..<12).compactMap { offset in
+            selector.rotatingWord(on: install.addingTimeInterval(Double(offset) * 3600),
+                                  installDate: install, salt: 42, band: 1,
+                                  corpus: corpus, hours: 1)?.id
+        }
+        XCTAssertEqual(ids.count, 12)
+        XCTAssertEqual(Set(ids).count, 12)
+    }
+
     // MARK: Band filtering
 
     func test_eligible_isExactlyTheBand_notEverythingBelowIt() {
