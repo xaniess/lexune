@@ -20,7 +20,7 @@ struct NotificationPlan {
         let index: Int
     }
 
-    func upcoming(after now: Date, installDate: Date, limit: Int = Self.limit) -> [Slot] {
+    func upcoming(after now: Date, installDate: Date, limit: Int = NotificationPlan.limit) -> [Slot] {
         let cap = min(max(limit, 0), Self.limit)
         guard cap > 0 else { return [] }
         let today = calendar.startOfDay(for: now)
