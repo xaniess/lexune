@@ -13,6 +13,15 @@ final class LexiconDatabaseTests: XCTestCase {
         XCTAssertTrue(try db.search(" ").isEmpty)
     }
 
+    func testExploreReturnsRealMatchedDefinitionsWithoutDuplicates() throws {
+        let db = try LexiconDatabase.bundled()
+        let results = try db.explore("sadness longing", uniqueness: 60)
+        XCTAssertFalse(results.isEmpty)
+        XCTAssertEqual(Set(results.map(\.id)).count, results.count)
+        XCTAssertTrue(results.allSatisfy { !$0.definition.isEmpty && !$0.source.isEmpty })
+        XCTAssertTrue(try db.explore("the", uniqueness: 100).isEmpty)
+    }
+
     func testCandidateDictionaryIsSearchable() throws {
         let db = try LexiconDatabase.bundled()
         // Select a real candidate from the built snapshot, not a guessed word.
