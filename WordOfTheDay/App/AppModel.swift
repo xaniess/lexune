@@ -400,8 +400,7 @@ final class AppModel: ObservableObject {
     func openDailyWord(id: Int) {
         selectedTab = .today
         guard let language = service.word(id: id)?.language else { return }
-        if enabledLanguages.contains(language),
-           todaysWords.contains(where: { $0.id == id }) {
+        if enabledLanguages.contains(language) {
             focusedWordID = nil
             backToToday(language)     // show today's word, not an in-app exploration
             todayLanguage = language
@@ -411,8 +410,17 @@ final class AppModel: ObservableObject {
     }
 
     func handle(url: URL) {
-        guard url.scheme == "lexune" || url.scheme == "wordoftheday" else { return }
-        if url.host == "word", let id = Int(url.lastPathComponent) {
+        guard url.host == "word", let id = Int(url.lastPathComponent) else { return }
+        // The old scheme retains its legacy daily-pager behavior. New widget
+        // links always resolve the exact displayed word, including stale entries.
+        if url.scheme == "lexune" {
+            guard service.word(id: id) != nil else { return }
+            if todaysWords.contains(where: { $0.id == id }) {
+                openDailyWord(id: id)
+            } else {
+                openWord(id)
+            }
+        } else if url.scheme == "wordoftheday" {
             openDailyWord(id: id)
         }
     }
