@@ -45,7 +45,7 @@ struct WordWidgetView: View {
                 }
             }
         } else {
-            Text("Open A New Word Every Day")
+            Text("Open lexūne")
                 .font(LFWTypography.font(.uiBody, typeface: typeface, size: 13))
                 .foregroundStyle(palette.secondaryText)
         }

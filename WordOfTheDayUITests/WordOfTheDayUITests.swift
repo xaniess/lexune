@@ -179,7 +179,7 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
         XCTAssertTrue(
             safari.staticTexts.matching(
-                NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "A New Word Every Day", "Privacy-first")
+                NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "lexūne", "Privacy-first")
             ).firstMatch.waitForExistence(timeout: 15)
         )
 

@@ -1,0 +1,41 @@
+name: lexune iOS proof of concept
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: |
+          bash scripts/check_appgroup_sync.sh
+          xcodegen generate --spec project.yml
+      - name: Compile device build
+        run: |
+          set -o pipefail
+          xcodebuild -project WordOfTheDay.xcodeproj -scheme WordOfTheDay -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/lexune-build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tee "$RUNNER_TEMP/build.log"
+      - name: Package IPA with replaceable entitlement templates
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          ditto "$RUNNER_TEMP/lexune-build/Build/Products/Release-iphoneos/WordOfTheDay.app" Payload/WordOfTheDay.app
+          APP=Payload/WordOfTheDay.app
+          WIDGET="$APP/PlugIns/WordWidgetExtension.appex"
+          test -d "$WIDGET"
+          # Ad-hoc signatures carry the requested App Group; not valid device signatures.
+          codesign --force --sign - --entitlements WordWidget/WordWidget.entitlements "$WIDGET"
+          codesign --force --sign - --entitlements WordOfTheDay/App/WordOfTheDay.entitlements "$APP"
+          codesign --verify --deep --strict "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          codesign -d --entitlements :- "$WIDGET"
+          codesign -d --entitlements :- "$APP"
+          zip -qry lexune-0.0.1.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexune-ipa
+          path: lexune-0.0.1.ipa

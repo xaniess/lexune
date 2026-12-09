@@ -8,7 +8,7 @@ import Foundation
 /// Everything stored here is small and on-device: stars, the difficulty band,
 /// the theme choice. No account, no server, no analytics.
 enum AppGroup {
-    static let identifier = "group.com.lukewalton.wordoftheday"
+    static let identifier = "group.studio.lutera.lexune"
 
     /// Shared defaults suite. A nil suite means the App Group isn't provisioned
     /// for this target — falling back to `.standard` keeps the app alive, but the

@@ -78,7 +78,7 @@ struct WordWidget: Widget {
                                      style: entry.widgetPreferences.backgroundStyle)
                 }
         }
-        .configurationDisplayName("A New Word Every Day")
+        .configurationDisplayName("lexūne")
         .description("Your daily word — set this widget's look here, or keep your in-app defaults.")
         .supportedFamilies(supportedFamilies)
     }

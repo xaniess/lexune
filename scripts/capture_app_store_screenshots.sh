@@ -41,7 +41,7 @@ raise SystemExit(f"No simulator found for: {names}")
 PY
 }
 
-BUNDLE="com.lukewalton.wordoftheday"
+BUNDLE="studio.lutera.lexune"
 BASE_ARGS=(-UITestResetOnboarding -UITestSkipOnboarding -ScreenshotDemo)
 
 flatten_png() {
