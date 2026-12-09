@@ -3,7 +3,7 @@ import SQLite3
 
 /// Read-only, bundled dictionary. The learning corpus remains separate.
 struct LexiconDatabase {
-    struct Entry: Identifiable, Hashable {
+    struct Entry: Identifiable, Hashable, Sendable {
         let id: Int64
         let headword: String
         let curated: Bool
@@ -105,6 +105,28 @@ struct LexiconDatabase {
             ORDER BY CASE WHEN lower(headword) = ? THEN 0 ELSE 1 END,
                      headword COLLATE NOCASE, id LIMIT 80
             """, [.text(term), .text(term)], map: Self.entry)
+    }
+
+    /// Fetch the bounded bundled English sense projection and rank lexical matches.
+    /// Call off the main thread. No SQL is constructed from user input.
+    func explore(_ input: String, uniqueness: Double, known: Set<Int64> = []) throws -> [ExploreRanking.Match] {
+        guard input.count <= 240, !ExploreRanking.tokens(input).isEmpty else { return [] }
+        let rows: [ExploreRanking.Match] = try query("""
+            SELECT e.id, e.headword, 1, s.id, s.definition, s.pos, p.name, e.frequency
+            FROM entries e JOIN senses s ON s.entry_id = e.id
+            JOIN sources p ON p.id = s.source_id WHERE e.language = 'en'
+            UNION ALL
+            SELECT e.id, e.headword, 0, s.id, s.definition, s.pos, p.name, e.frequency
+            FROM candidate_entries e JOIN candidate_senses s ON s.entry_id = e.id
+            JOIN sources p ON p.id = s.source_id
+            """, []) { row in
+            ExploreRanking.Match(entryID: sqlite3_column_int64(row, 0),
+                headword: Self.text(row, 1), curated: sqlite3_column_int(row, 2) == 1,
+                senseID: Self.text(row, 3), definition: Self.text(row, 4),
+                partOfSpeech: Self.text(row, 5), source: Self.text(row, 6),
+                frequency: sqlite3_column_type(row, 7) == SQLITE_NULL ? nil : sqlite3_column_double(row, 7))
+        }
+        return ExploreRanking.rank(rows, query: input, uniqueness: uniqueness, known: known)
     }
 
     func senses(for entry: Entry) throws -> [Sense] {
