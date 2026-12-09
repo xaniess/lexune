@@ -130,6 +130,22 @@ struct TodayView: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 36).onEnded { gesture in
+                guard model.focusedWordID == nil else { return }
+                let x = gesture.translation.width
+                let y = gesture.translation.height
+                guard abs(y) > 55, abs(y) > abs(x) * 1.5 else { return }
+                if y < 0, model.canGoForward(word.language) {
+                    browseFeedback += 1
+                    model.nextDiscovery(from: word)
+                } else if y > 0, model.canGoBack(word.language) {
+                    browseFeedback += 1
+                    model.previousDiscovery(from: word)
+                }
+            }
+        )
     }
 
     private func discoveryControls(_ word: Word) -> some View {
