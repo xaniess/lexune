@@ -190,7 +190,9 @@ struct TodayView: View {
             Image(systemName: speaking ? "speaker.wave.2.fill" : "speaker.wave.2")
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(speaking ? palette.accent : palette.secondaryText)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .modifier(LexuneGlassButton())
         .accessibilityLabel(speaking ? "Stop pronunciation" : "Pronounce \(word.word)")
     }
 
@@ -201,7 +203,9 @@ struct TodayView: View {
             Image(systemName: model.isStarred(word.id) ? "star.fill" : "star")
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(model.isStarred(word.id) ? palette.accent : palette.secondaryText)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .modifier(LexuneGlassButton())
         .accessibilityLabel(model.isStarred(word.id) ? "Remove from practice list" : "Save to practice list")
     }
 
