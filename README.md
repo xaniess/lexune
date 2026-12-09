@@ -16,10 +16,11 @@ lexūne is being built around a personal lexicon, not just a word of the day. Th
 - Home and lock screen widgets, saved words, on-device pronunciation, and FSRS review.
 - An automated macOS build workflow producing an IPA for personal signing.
 - v0.0.3 development source: configurable widget rotation, exact-word links, and opt-in local notifications (1–8 per day, configurable waking hours). iOS build and device verification pending.
-- A [lexical pipeline](scripts/lexicon/README.md) that converts seed corpora into a source-aware SQLite database. It is not yet connected to the app.
+- A [lexical pipeline](scripts/lexicon/README.md) that combines seed corpora, Open English WordNet and wordfreq. Windows live import verified: 13,615 English entries, including 12,000 dictionary-only candidates.
+- v0.0.4 development source: an offline English Lexicon tab with prefix search, definitions, source labels and sense-specific related words. The database is generated in CI and bundled in the app only. iOS testing is pending.
 - An independent product specification and incremental development plan in [LEXUNE.md](LEXUNE.md).
 
-The initial app and learning features are inherited from upstream. Rotation, notification scheduling and the lexical pipeline are lexūne additions. Expanded external datasets, semantic exploration, coordinated recommendations and lūtera visual identity remain development targets.
+The initial app and learning features are inherited from upstream. Rotation, notification scheduling and the lexical pipeline are lexūne additions. Richer lexical enrichment, cross-pool semantic links, curated discovery expansion, coordinated recommendations and the complete lūtera visual identity remain development targets.
 
 ## Development
 
