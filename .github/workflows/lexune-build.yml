@@ -4,11 +4,32 @@ on:
 permissions:
   contents: read
 jobs:
+  dictionary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate offline dictionary
+        run: bash scripts/lexicon/prepare_app_dictionary.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexune-dictionary
+          path: WordOfTheDay/LexiconResources/lexicon.sqlite
+          if-no-files-found: error
+          retention-days: 1
   build:
+    needs: dictionary
     runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lexune-dictionary
+          path: WordOfTheDay/LexiconResources
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -27,6 +48,8 @@ jobs:
           APP=Payload/WordOfTheDay.app
           WIDGET="$APP/PlugIns/WordWidgetExtension.appex"
           test -d "$WIDGET"
+          test -s "$APP/lexicon.sqlite"
+          test ! -e "$WIDGET/lexicon.sqlite"
           # Ad-hoc signatures carry the requested App Group; not valid device signatures.
           codesign --force --sign - --entitlements WordWidget/WordWidget.entitlements "$WIDGET"
           codesign --force --sign - --entitlements WordOfTheDay/App/WordOfTheDay.entitlements "$APP"
@@ -34,8 +57,8 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           codesign -d --entitlements :- "$WIDGET"
           codesign -d --entitlements :- "$APP"
-          zip -qry lexune-0.0.3.ipa Payload
+          zip -qry lexune-0.0.4.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: lexune-ipa
-          path: lexune-0.0.3.ipa
+          path: lexune-0.0.4.ipa
