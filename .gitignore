@@ -72,3 +72,7 @@ project.generated.yml
 
 # Local build artifacts (release.sh archive, simulator derived data)
 build/
+
+# Python lexical pipeline
+__pycache__/
+*.pyc
