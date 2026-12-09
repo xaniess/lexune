@@ -3,6 +3,7 @@ import LFWDesignSystem
 
 @main
 struct WordOfTheDayApp: App {
+    @UIApplicationDelegateAdaptor(LexuneNotificationDelegate.self) private var notificationDelegate
     @StateObject private var model = AppModel(service: DailyWordService(library: .load()))
     @Environment(\.scenePhase) private var scenePhase
 
@@ -26,10 +27,25 @@ struct WordOfTheDayApp: App {
                 .tint(model.theme.colors.accent)
                 .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
                 .onOpenURL { model.handle(url: $0) }
+                .onReceive(notificationDelegate.$tappedWordID) { id in
+                    if let id, model.service.word(id: id) != nil {
+                        model.openWord(id)
+                    }
+                }
+                .task { WordNotifications.shared.refresh(model: model) }
                 // Re-read the shared store on foreground so the day's word rolls
                 // over at midnight and widget-side star changes show immediately.
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { model.refreshFromStore() }
+                    if phase == .active {
+                        model.refreshFromStore()
+                        WordNotifications.shared.refresh(model: model)
+                    }
+                }
+                .onChange(of: model.enabledLanguages) { _, _ in
+                    WordNotifications.shared.refresh(model: model)
+                }
+                .onChange(of: model.bands) { _, _ in
+                    WordNotifications.shared.refresh(model: model)
                 }
         }
     }
