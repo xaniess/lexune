@@ -25,6 +25,15 @@ struct DailyWordService {
                       corpus: library.corpus(for: language).words)
     }
 
+    /// Passive discovery uses the same corpus and difficulty as the app, but
+    /// can advance more frequently than the canonical daily word.
+    func widgetWord(store: SharedStore, language: Language, now: Date = Date()) -> Word? {
+        selector.rotatingWord(on: now, installDate: store.installDate,
+                             salt: store.installSalt, band: store.band(for: language),
+                             corpus: library.corpus(for: language).words,
+                             hours: store.widgetRotationHours)
+    }
+
     /// Today's words across the user's enabled languages, in their enabled order.
     func todaysWords(store: SharedStore, now: Date = Date()) -> [Word] {
         store.enabledLanguages.compactMap { todaysWord(store: store, language: $0, now: now) }
