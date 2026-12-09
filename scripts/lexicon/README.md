@@ -109,3 +109,55 @@ in read-only mode and searches English entries and candidates by prefix, display
 definitions with source labels, and links same-sense synonyms inside each pool.
 Candidate entries are not yet eligible for saving or spaced repetition.
 The original JSON learning corpus and user-state IDs are untouched.
+
+
+## Measured rare vocabulary and semantic evaluation
+
+The existing 12,000-candidate shortlist can be expanded by passing
+`--rare-per-tier 1500` to select_candidates.py. This adds up to 1,500
+headwords in each of [1,1.5) and [1.5,2), without replacing the existing
+three selection tiers. wordfreq's large list has a minimum observed Zipf
+score of 1; zero indicates missing data, not a proven rare word. The new
+tiers are selection labels, not guarantees about individual usage.
+
+After pulling, run these commands from the root using the existing cache:
+
+```powershell
+python -m unittest discover -s scripts/lexicon
+.\.venv\Scripts\python.exe scripts/lexicon/select_candidates.py --database build/lexicon.sqlite --output build/english-candidates.csv --rare-per-tier 1500
+.\.venv\Scripts\python.exe scripts/lexicon/import_candidates.py --database build/lexicon.sqlite --candidates build/english-candidates.csv
+.\.venv\Scripts\python.exe scripts/lexicon/annotate_seed_frequencies.py --database build/lexicon.sqlite
+```
+
+The last step records measured English seed frequencies and their provenance;
+missing frequencies remain NULL. No difficulty, saved-word or discovery
+membership changes. The CI dictionary builder runs all these steps.
+The maximum English target is 16,615, but the actual number depends on the
+available WordNet entries and frequency coverage. The previous 12,000
+candidate import was verified; this expanded import has not been run yet.
+
+For deeper rarity, evaluate a separate Wiktionary/Kaikki adapter with a
+pinned snapshot, source/usage labels and independent missing-frequency
+handling. No Wiktionary data has been added by this change.
+
+### Optional MiniLM experiment
+
+The benchmark_semantics.py script compares a neutral lexical baseline with
+full-corpus sentence-vector retrieval using all-MiniLM-L6-v2. It requires
+a separate development environment with sentence-transformers installed;
+do not add its dependencies to the app or dictionary build. Provide a full
+model revision SHA, and optionally --local-only after caching model files.
+Example pinned model revision:
+
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/119db08db89d1ebea18d6ca349f22ef21052e0d5
+
+```powershell
+python scripts/lexicon/benchmark_semantics.py --database build/lexicon.sqlite --output build/semantic-report.json --revision 119db08db89d1ebea18d6ca349f22ef21052e0d5
+```
+
+The benchmark produces real definitions, top-ten results, example-hit
+counts for ten queries, vector storage and timing. Expected words are
+illustrative and incomplete, so human sense-level review is required.
+The model and benchmark have not been executed. Apple NaturalLanguage is
+still a candidate for a separate device benchmark; no semantic model has
+been chosen for the runtime.
