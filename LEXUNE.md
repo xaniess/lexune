@@ -33,8 +33,8 @@ The v0.0.1 GitHub Actions build succeeded. Physical installation and App Group b
 
 - 0.0.1: compilation and packaging baseline (passed); installation and device checks still open.
 - 0.0.2: own documentation, remove inherited support links, configurable rotating widget selection and exact-word links; source committed, build and device verification pending. Retain proven project structure.
-- 0.0.3: lexical schema, reproducible source ingestion and corpus quality gates; no bulk import until licenses are checked.
-- 0.0.4: richer discovery and learning history; notification scheduler.
+- 0.0.3: local notification source and lexical schema, reproducible source ingestion and corpus quality gates; no bulk import until licenses are checked. Notification scheduler is opt-in, primary-language only, uses a maximum of 56 pending word alerts and refills on launch/foreground or preference changes. Build and device testing pending.
+- 0.0.4: richer discovery and learning history; notification reliability and integration with discovery.
 - 0.1.0: coherent lūtera UI, integrated personal-use replacement for Monkey Taps.
 
 Versions are targets, not release promises.
