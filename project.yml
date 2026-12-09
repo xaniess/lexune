@@ -18,8 +18,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "0.0.3"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "0.0.4"
+    CURRENT_PROJECT_VERSION: "4"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
@@ -41,6 +41,11 @@ targets:
       - path: WordOfTheDay/Shared
       - path: WordOfTheDay/Resources
         buildPhase: resources    # words.json + bundled OFL fonts + OFL.txt
+      - path: WordOfTheDay/LexiconResources/lexicon.sqlite
+        buildPhase: resources
+        optional: true
+      - path: WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt
+        buildPhase: resources
     # App Group: app + widget share one container. Keep the identifier in sync
     # with AppGroup.identifier in WordOfTheDay/Shared/AppGroup.swift —
     # scripts/check_appgroup_sync.sh (and CI) enforce it.
@@ -50,6 +55,7 @@ targets:
         com.apple.security.application-groups:
           - group.studio.lutera.lexune
     dependencies:
+      - sdk: libsqlite3.tbd
       - target: WordWidgetExtension   # embed the widget into the app bundle
       - package: LFWDesignSystem
     settings:
