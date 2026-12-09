@@ -15,10 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate lexical pipeline
-        run: |
-          python3 -m unittest discover -s scripts/lexicon
-          python3 scripts/lexicon/build_lexicon.py --output build/lexicon.sqlite
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and generate offline dictionary
+        run: bash scripts/lexicon/prepare_app_dictionary.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexune-dictionary
+          path: WordOfTheDay/LexiconResources/lexicon.sqlite
+          if-no-files-found: error
+          retention-days: 1
   unit-tests:
     needs: lexicon
     name: Swift unit tests
@@ -30,6 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: lexune-dictionary
+          path: WordOfTheDay/LexiconResources
       - name: Install XcodeGen
         run: brew install xcodegen
 
