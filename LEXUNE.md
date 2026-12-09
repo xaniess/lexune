@@ -22,6 +22,7 @@ The v0.0.1 GitHub Actions build succeeded. Physical installation and App Group b
 ## Architecture direction
 
 - Lexicon: source-aware, versioned word/sense data, with stable IDs; separate searchable dictionary from curated discovery.
+- Explore: replace the Lexicon tab with general categories, searchable custom topics, exact word lookup and offline phrase-to-word retrieval. A saved custom category is a local saved query. See [Explore specification](docs/EXPLORE.md).
 - Data pipeline: evaluate Open English WordNet, Wiktionary/Kaikki, wordfreq and CMUdict. Preserve separate license and attribution metadata. Do not merge raw datasets until compatibility and schema are reviewed. Geofront may enrich examples and tags offline; validate against lexical sources.
 - Discovery: deterministic scheduling, difficulty, intent/category, history and known-word feedback. Share selection policies across app, widgets and notifications without requiring identical presentation.
 - Learning: retain the existing FSRS implementation and saved-word state; add semantic comparisons and context over time.
@@ -35,6 +36,7 @@ The v0.0.1 GitHub Actions build succeeded. Physical installation and App Group b
 - 0.0.2: own documentation, remove inherited support links, configurable rotating widget selection and exact-word links; source committed, build and device verification pending. Retain proven project structure.
 - 0.0.3: local notification source and a versioned SQLite seed-corpus builder with provenance and ID validation; see scripts/lexicon/README.md. No external dataset import or runtime SQLite migration yet. No bulk import until licenses are checked. Notification scheduler is opt-in, primary-language only, uses a maximum of 56 pending word alerts and refills on launch/foreground or preference changes. Build and device testing pending.
 - 0.0.4: WordNet and wordfreq live import verified on Windows; 12,000 candidate headwords and 36,169 candidate senses. Offline SQLite lookup and English Lexicon tab are committed; compilation/device tests pending. Dictionary-only candidates are deliberately excluded from practice and discovery. Related words currently resolve within curated or candidate groups, not across both. Richer discovery and learning history remain next milestones.
+- 0.0.5 target: crimson editorial UI and native Liquid Glass; Explore category index and reverse-dictionary retrieval, implemented and evaluated incrementally. See DESIGN.md and docs/EXPLORE.md. Semantic retrieval is planned, not verified.
 - 0.1.0: coherent lūtera UI, integrated personal-use replacement for Monkey Taps.
 
 Versions are targets, not release promises.
