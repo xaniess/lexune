@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import closing
 
 from build_lexicon import build, stable_id
 
@@ -23,7 +24,7 @@ class LexiconTests(unittest.TestCase):
 
     def test_preserves_ids_and_provenance(self):
         self.assertEqual(build(self.en, self.ja, self.db), {"en": 1, "ja": 1})
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn:
             self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 1)
             self.assertEqual(conn.execute("SELECT id FROM entries WHERE language='en'").fetchone()[0],
                              self.row["id"])
