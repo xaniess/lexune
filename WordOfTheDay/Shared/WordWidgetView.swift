@@ -192,7 +192,7 @@ struct WordWidgetView: View {
     private func header(_ word: Word, compact: Bool, starSize: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(compact ? "TODAY" : "WORD OF THE DAY")
+                Text(compact ? "LEXŪNE" : "DISCOVER A WORD")
                     .font(LFWTypography.font(.eyebrow, typeface: typeface, size: compact ? 9 : 10))
                     .kerning(compact ? 1.2 : 1.5)
                     .foregroundStyle(palette.accent)
@@ -254,6 +254,6 @@ struct WordWidgetView: View {
     }
 
     private func deepLink(_ word: Word) -> URL? {
-        URL(string: "wordoftheday://word/\(word.id)")
+        URL(string: "lexune://word/\(word.id)")
     }
 }
