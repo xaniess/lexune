@@ -22,14 +22,15 @@ class CandidateTests(unittest.TestCase):
 
     def test_rare_expansion_is_opt_in_and_excludes_unknown_frequency(self):
         words = [Word("apricity"), Word("susurrus"), Word("unknown"), Word("lucid")]
-        freq = {"apricity": 0.8, "susurrus": 1.5, "unknown": 0, "lucid": 3.2}
+        freq = {"apricity": 1.2, "susurrus": 1.7, "unknown": 0, "lucid": 3.2}
         baseline, _ = select(words, [], freq.__getitem__)
         expanded, counts = select(words, [], freq.__getitem__, rare_per_tier=1)
         self.assertEqual([r[0] for r in baseline], ["lucid"])
         self.assertEqual([r[0] for r in expanded], ["lucid", "apricity", "susurrus"])
         self.assertEqual(counts["very-rare"], 1)
-        self.assertEqual(tier(1), "rare")
-        self.assertEqual(tier(0.01), "very-rare")
+        self.assertEqual(tier(1.5), "rare")
+        self.assertEqual(tier(1), "very-rare")
+        self.assertIsNone(tier(0.99))
         self.assertIsNone(tier(0))
 
     def test_filters_seed_duplicates_and_nonwords(self):
