@@ -1,0 +1,118 @@
+# Explore — categories and reverse dictionary
+
+Status: approved feature direction; implementation pending. Replaces the
+user-facing Lexicon tab, not the lexical database. Keep Discover, Explore,
+Practice and Settings as the four destinations.
+
+## Experience
+
+Explore is for intentional discovery. Discover remains a low-friction passive
+feed. Explore opens on a white editorial index with a native searchable field:
+"A word, a feeling, a thought..." and a small set of general categories. Use
+crimson #8A0001 for active selections and native Liquid Glass for navigation,
+not reading cards. No decorative imagery or numbered tiles.
+
+Initial categories (proposed, not exhaustive): emotions and feelings,
+love and relationships, intellect and ideas, personality and character,
+nature and beauty, time and memory, philosophy and existence,
+communication and expression, literature and poetry, ambition and growth,
+professional language, rare and unusual words. Categories can overlap.
+Difficulty, frequency, register, and part of speech are separate facets;
+"rare" uses frequency evidence and is not a semantic emotion tag.
+
+One input supports three intents:
+- Word: exact and prefix matches; preserve definitions, pronunciation,
+  source labels, senses and related-word navigation.
+- Category: search names, aliases and descriptions of built-in categories;
+  allow an arbitrary phrase as an on-demand category even when no predefined
+  category matches. A dynamic category is a saved local search, not a new
+  claim that the database contains a curated taxonomy for that topic.
+- Meaning: accept a sentence, feeling or description; return ranked words
+  whose individual senses match the intent. Offer a list and a swipeable
+  word view with the matched definition and source. A "Save as category"
+  action preserves the query locally and makes it reusable. Distinguish
+  curated category, saved query, and exact lookup results.
+
+Example queries (illustrative expectations, not measured results):
+- "wanting something you can never have": longing, yearning, desire, wistfulness
+- "a quiet sadness about the past": nostalgia, melancholy, wistfulness
+- "someone who speaks clearly and persuasively": eloquent, articulate
+- "the feeling of being calm under pressure": composure, equanimity
+- "words about music": topic search; rank relevant meanings rather than literal title matches
+
+Show subtle differences with the actual matched sense. Never manufacture a
+definition or present related but distinct words as interchangeable. If a
+concept has no good one-word equivalent, report that and show approximate
+matches; do not invent a word. A sample word may not exist in the currently
+bundled 13,615 English headwords.
+
+## Retrieval and data
+
+Reuse the existing read-only SQLite dictionary and stable IDs. Candidate
+entries may be explored by category or meaning, but remain excluded from
+automatic widgets, notifications and FSRS until separately approved. A saved
+query does not change the user's difficulty or learning state. Future
+"learn this word" support for dictionary-only entries needs a tested
+promotion/persistence path, not a hidden difficulty assignment.
+
+1. Build a unified English sense projection (seed definitions, OEWN senses
+   for curated and candidate entries) with stable entry/sense IDs and source
+   attribution. Preserve OEWN synset IDs across both pools in a versioned
+   build migration; do not infer synonyms by comparing headwords.
+2. Baseline lexical retrieval: exact/prefix headword, category aliases,
+   SQLite FTS5 over headword/definition/tag text if supported by the target
+   SDK; probe on device and use a safe token-ranking fallback. Bind SQL
+   parameters and escape FTS syntax; bound query/result sizes. Add curated
+   category descriptions, reviewed tags and WordNet semantic relations.
+   Tags are sense-specific where appropriate and carry provenance.
+3. Semantic retrieval: benchmark Apple's NaturalLanguage
+   NLEmbedding.sentenceEmbedding(for: .english) on device, including model
+   availability in airplane mode, vector dimension/revision, latency and
+   memory. Index and query vectors must use the identical model/revision.
+   If quality or availability is inadequate, evaluate a pinned small
+   sentence embedding model (e.g. all-MiniLM-L6-v2) via Core ML with identical
+   tokenizer, pooling and normalization on both build and device. Precompute
+   sense vectors in the build pipeline for the portable model; avoid a large
+   first-launch synchronous job. Any Apple-native indexing must be generated
+   with the matching revision or built asynchronously and cached locally.
+   Do not promise exact model size, speed or ranking before measuring.
+4. Hybrid ranking: exact headword matches retain priority for direct lookup;
+   combine lexical/semantic rank for phrases, group by entry ID and retain
+   the best matching sense. Apply explicit user filters after retrieval;
+   frequency may be a tie-breaker, not a proxy for meaning. Cap results,
+   cancel stale requests, perform work away from the UI thread. Relevance
+   scores are not probabilities. Avoid fabricated confidence percentages.
+5. Category search uses the same engine, with curated category descriptions
+   and aliases as searchable metadata. Save arbitrary queries locally
+   with user-editable labels. No cloud requests, required LLM or paid API.
+   If semantic assets are unavailable, label lexical-only mode accurately.
+
+## Reuse and evaluation
+
+OneLook/Datamuse's means-like search is a useful behavioral reference,
+not a required service: https://www.datamuse.com/api/
+Apple sentence similarity: https://developer.apple.com/documentation/naturallanguage/finding-similarities-between-pieces-of-text
+Candidate portable model: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+Reuse supported libraries, not a cloned reverse-dictionary product.
+Verify model/data licenses and keep notices before bundling.
+
+Before enabling semantic search by default, assemble a fixed evaluation set
+with direct words, category aliases, paraphrases, figurative/emotional
+queries, ambiguous senses, negation and absent concepts. Record acceptable
+matches in the top 5/10, compare lexical vs hybrid retrieval, inspect false
+positives, measure cold/warm latency, memory and artifact size on device.
+Test empty/error states, query cancellation, offline mode, VoiceOver,
+Dynamic Type, swipe/list parity and saved query persistence. Ensure browsing
+does not mutate FSRS state or widget schedules. Do not package an IPA just
+for a design change.
+
+## Implementation order
+
+A. Explore shell, general category index, exact word search and saved custom
+   query state.
+B. Unified sense index, category metadata, lexical phrase search and tests.
+C. Semantic retrieval benchmark and hybrid ranking; list/swipe result views.
+D. Integrate the crimson editorial visual pass and native Liquid Glass.
+E. Preflight compilation and simulator/device validation before release.
+
+No runtime code or feature verification is implied by this specification.
