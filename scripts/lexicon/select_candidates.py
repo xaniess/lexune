@@ -16,18 +16,21 @@ import sqlite3
 from import_wordnet import SPEC, POS
 
 TIERS = ("uncommon", "moderate", "frequent")
+RARE_TIERS = ("very-rare", "rare")
 FORM = re.compile(r"[a-z]{3,32}")
 
 
 def tier(score):
-    if not math.isfinite(score) or not 2 <= score < 5:
+    if not math.isfinite(score) or not 0 < score < 5:
         return None
+    if score < 2:
+        return RARE_TIERS[int(score)]
     return TIERS[int(score) - 2]
 
 
-def select(words, seed, frequency, per_tier=4000):
-    if per_tier < 1:
-        raise ValueError("per_tier must be positive")
+def select(words, seed, frequency, per_tier=4000, rare_per_tier=0):
+    if per_tier < 1 or rare_per_tier < 0:
+        raise ValueError("Invalid tier caps")
     existing = {word.casefold() for word in seed}
     grouped = defaultdict(set)
     for word in words:
@@ -41,10 +44,12 @@ def select(words, seed, frequency, per_tier=4000):
         if group is not None:
             buckets[group].append((lemma, score, ",".join(sorted(parts)), group))
     result = []
-    for group in TIERS:
+    groups = TIERS + RARE_TIERS if rare_per_tier else TIERS
+    for group in groups:
+        cap = rare_per_tier if group in RARE_TIERS else per_tier
         # Prefer the more frequently used candidates within each tier.
-        result.extend(sorted(buckets[group], key=lambda row: (-row[1], row[0]))[:per_tier])
-    return result, {group: len(buckets[group]) for group in TIERS}
+        result.extend(sorted(buckets[group], key=lambda row: (-row[1], row[0]))[:cap])
+    return result, {group: len(buckets[group]) for group in groups}
 
 
 def main():
@@ -52,9 +57,11 @@ def main():
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--per-tier", type=int, default=4000)
+    parser.add_argument("--rare-per-tier", type=int, default=0,
+                        help="Include up to this many positive-frequency words in each rare tier")
     args = parser.parse_args()
-    if args.per_tier < 1:
-        parser.error("--per-tier must be positive")
+    if args.per_tier < 1 or args.rare_per_tier < 0:
+        parser.error("Invalid tier caps")
     if not args.database.is_file():
         parser.error("Generate the seed database first")
     if args.output.suffix.lower() != ".csv" or args.output.resolve() == args.database.resolve():
@@ -67,7 +74,7 @@ def main():
     net = wn.Wordnet(SPEC)
     with closing(sqlite3.connect(args.database)) as conn:
         seed = [row[0] for row in conn.execute("SELECT headword FROM entries WHERE language='en'")]
-    rows, available = select(net.words(), seed, lambda w: zipf_frequency(w, "en", wordlist="large"), args.per_tier)
+    rows, available = select(net.words(), seed, lambda w: zipf_frequency(w, "en", wordlist="large"), args.per_tier, args.rare_per_tier)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
