@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 struct NotificationSettings: View {
     @EnvironmentObject private var model: AppModel
