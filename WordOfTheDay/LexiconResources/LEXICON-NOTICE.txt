@@ -1,0 +1,22 @@
+lexūne offline dictionary — personal development build
+
+Seed entries: A New Word Every Day by Luke F. Walton.
+English seed corpus CC0 1.0; Japanese entries and definitions subject to
+upstream NOTICE, including Jonathan Waller's JLPT data via open-anki-jlpt-decks.
+
+Open English WordNet 2025: Open English WordNet contributors, derived from
+Princeton WordNet. CC BY 4.0. The database contains selected definitions and
+sense relationships; it is not an unmodified copy of the source.
+https://github.com/globalwordnet/english-wordnet
+https://en-word.net/downloads
+https://creativecommons.org/licenses/by/4.0/
+
+wordfreq 3.1.1: Robyn Speer and the underlying data contributors.
+Code Apache 2.0; data subject to separate terms, including CC BY-SA 4.0.
+Used for candidate selection and frequency values.
+https://github.com/rspeer/wordfreq
+https://github.com/rspeer/wordfreq/blob/master/NOTICE.md
+https://creativecommons.org/licenses/by-sa/4.0/
+
+For personal development use. Before redistribution, review the complete
+upstream notices and applicable license obligations for the derived database.
