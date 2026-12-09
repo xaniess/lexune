@@ -21,10 +21,10 @@ FORM = re.compile(r"[a-z]{3,32}")
 
 
 def tier(score):
-    if not math.isfinite(score) or not 0 < score < 5:
+    if not math.isfinite(score) or not 1 <= score < 5:
         return None
     if score < 2:
-        return RARE_TIERS[int(score)]
+        return RARE_TIERS[0 if score < 1.5 else 1]
     return TIERS[int(score) - 2]
 
 
