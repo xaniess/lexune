@@ -387,6 +387,27 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.selectedTab, .today)
     }
 
+    func test_lexuneLinkOpensExactNonDailyWord() {
+        let (model, _) = makeModel()
+        let daily = Set(model.todaysWords.map(\.id))
+        guard let target = model.service.library.corpus(for: .english).words.first(where: { !daily.contains($0.id) }) else {
+            return XCTFail("Expected a non-daily fixture word")
+        }
+        model.selectedTab = .practice
+        model.handle(url: URL(string: "lexune://word/\(target.id)")!)
+        XCTAssertEqual(model.selectedTab, .today)
+        XCTAssertEqual(model.focusedWordID, target.id)
+    }
+
+    func test_lexuneRotationPreferencePersists() {
+        let (model, store) = makeModel()
+        model.setWidgetRotationHours(3)
+        XCTAssertEqual(store.widgetRotationHours, 3)
+        XCTAssertEqual(model.widgetRotationHours, 3)
+        model.setWidgetRotationHours(99)
+        XCTAssertEqual(store.widgetRotationHours, 24)
+    }
+
     func test_deepLink_ignoresForeignScheme() {
         let (model, _) = makeModel()
         model.handle(url: URL(string: "https://example.com/word/4")!)
