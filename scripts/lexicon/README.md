@@ -23,3 +23,31 @@ Next source adapters: Open English WordNet (senses and relations), Wiktionary
 (pronunciation). Pin source versions and verify each data license before
 importing. Never claim a source is integrated merely because it was researched.
 Keep attribution at source and field level where mixed licensing requires it.
+
+## First external adapter: Open English WordNet 2025
+
+Uses Wn 1.1.1 instead of a custom parser. Install the pinned dependency in a
+local virtual environment, then explicitly download the 2025 edition:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r scripts/lexicon/requirements-wordnet.txt
+.\.venv\Scripts\python.exe scripts/lexicon/import_wordnet.py --database build/lexicon.sqlite --download
+```
+
+Subsequent runs omit --download. The Wn cache is stored next to the generated
+database. The import is transactional and idempotent for the pinned source.
+It adds WordNet definitions and sense-specific synonym links for exact matches
+in the English seed corpus, leaving original word IDs, difficulty bands,
+Japanese entries and seed definitions untouched. It does not yet add new
+headwords to discovery. The full WordNet dictionary is cached locally for
+future candidate selection. Rebuilding the seed database replaces its contents,
+so run the enrichment adapter again after rebuilding.
+
+Source: Open English WordNet contributors, 2025 edition, CC BY 4.0, derived from
+Princeton WordNet. Preserve source attribution and applicable WordNet notices
+before distribution; see https://github.com/globalwordnet/english-wordnet
+and https://en-word.net/downloads.
+
+The fixture test does not need Wn or network access. Real-source validation and
+runtime SQLite integration remain outstanding.
