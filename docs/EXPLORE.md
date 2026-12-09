@@ -186,3 +186,34 @@ Include tests for all slider endpoints, monotonic aggregate rarity preference,
 exact lookup invariance, sparse result pools, persistence and accessible labels.
 Use a native slider with crimson tint and qualitative endpoint labels; allow
 reset to default. This is a design decision, not implemented runtime behavior.
+
+
+## Revision 4: initial Explore implementation
+
+The supplied Book Flip reel has now been reviewed. The target interaction is
+a spine-to-cover transition with surrounding books moving aside. Reading
+pages are a lexūne extension, not an observed part of the reel. The initial
+SwiftUI shelf is a tap-selectable animated width change with a slight 3D spine
+angle, not yet the fully interactive spine rotation or physical page curl.
+
+Explore now replaces the visible Lexicon tab while preserving its internal
+tab identifier and dictionary detail. Eleven built-in volumes, searchable
+titles/subtitles/keywords, locally saved custom queries, explicit word/meaning
+search modes, and list or horizontally paged reading results are implemented
+in source. A global Explore preference defaults to 60; results can override
+it for their current session. Exact/prefix search bypasses this preference.
+
+The meaning preview uses whole-token overlap on real English definitions
+and headwords across both SQLite pools, selects a single matched sense per
+entry, and applies a bounded frequency and familiarity bias. It is explicitly
+labeled lexical, not semantic. Frequency data currently covers the staged
+candidates; seed entries with unknown frequency remain neutral. No guaranteed
+frequency mixture, true obscure-word expansion, embedding model, persistent
+per-book override/reading position, Discover/widget/notification integration,
+or full Liquid Glass treatment is implemented in this batch. Custom volume
+titles currently equal their saved query.
+
+Added ranking, volume-validation and bundled-database regression tests.
+Standalone ranking assertions were checked using the same logic on Linux;
+Xcode, SwiftUI rendering, full XCTest suite, live latency and physical-device
+behavior remain unverified. No IPA build was triggered.
