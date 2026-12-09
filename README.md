@@ -8,7 +8,7 @@ A personal vocabulary companion by lūtera. Discover expressive, useful language
 
 ## Direction
 
-lexūne is being built around a personal lexicon, not just a word of the day. The goal is to connect active browsing, home and lock screen widgets, and configurable word notifications to a single learning experience. The next design replaces the Lexicon tab with Explore: category browsing, word lookup and offline phrase-to-word search. See [Explore](docs/EXPLORE.md) and [visual specification](DESIGN.md). These are planned features.
+lexūne is being built around a personal lexicon, not just a word of the day. The goal is to connect active browsing, home and lock screen widgets, and configurable word notifications to a single learning experience. Explore replaces the Lexicon tab in development source: category volumes, direct word lookup and a lexical phrase-search preview. Full semantic retrieval and native Liquid Glass remain planned. See [Explore](docs/EXPLORE.md) and [visual specification](DESIGN.md).
 
 ## What's here today
 
@@ -19,6 +19,7 @@ lexūne is being built around a personal lexicon, not just a word of the day. Th
 - A [lexical pipeline](scripts/lexicon/README.md) that combines seed corpora, Open English WordNet and wordfreq. Windows live import verified: 13,615 English entries, including 12,000 dictionary-only candidates.
 - v0.0.4 development source: an offline English Lexicon tab with prefix search, definitions, source labels and sense-specific related words. The database is generated in CI and bundled in the app only. iOS testing is pending.
 - Neutral discovery browsing: swipe vertically or use Previous / Next without changing difficulty or saved words; session back/forward history and a fresh-pass action. Source committed; iOS testing pending.
+- Explore development source: animated book-inspired shelf, eleven built-in categories, saved custom queries, list/reading views and a local uniqueness preference. This preview uses definition token matching, not semantic embeddings. iOS build verification pending.
 - An independent product specification and incremental development plan in [LEXUNE.md](LEXUNE.md).
 
 The initial app and learning features are inherited from upstream. Rotation, notification scheduling and the lexical pipeline are lexūne additions. Richer lexical enrichment, cross-pool semantic links, curated discovery expansion, coordinated recommendations and the complete lūtera visual identity remain development targets.
