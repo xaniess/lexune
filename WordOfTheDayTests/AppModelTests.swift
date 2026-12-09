@@ -199,6 +199,25 @@ final class AppModelTests: XCTestCase {
 
     // MARK: Today's "keep going" flow
 
+    func test_neutralBrowsingDoesNotChangeLearningState() {
+        let (model, store) = makeModel()
+        let initial = model.displayWord(for: .english)!
+        let band = model.band(for: .english)
+        let marks = store.difficultyMarks
+        let stars = store.starredIDs
+        model.nextDiscovery(from: initial)
+        let next = model.displayWord(for: .english)!
+        XCTAssertNotEqual(initial.id, next.id)
+        XCTAssertEqual(model.band(for: .english), band)
+        XCTAssertEqual(store.difficultyMarks, marks)
+        XCTAssertEqual(store.starredIDs, stars)
+        XCTAssertTrue(model.canGoBack(.english))
+        model.previousDiscovery(from: next)
+        XCTAssertEqual(model.displayWord(for: .english)?.id, initial.id)
+        model.nextDiscovery(from: initial)
+        XCTAssertEqual(model.displayWord(for: .english)?.id, next.id)
+    }
+
     func test_assess_advancesToAFreshWord() {
         let (model, _) = makeModel()
         model.completeOnboarding(languages: [.english], bands: [.english: 3])
