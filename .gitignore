@@ -78,3 +78,6 @@ __pycache__/
 *.pyc
 
 .venv/
+
+# Generated offline app dictionary
+WordOfTheDay/LexiconResources/*.sqlite
