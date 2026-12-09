@@ -34,8 +34,8 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           codesign -d --entitlements :- "$WIDGET"
           codesign -d --entitlements :- "$APP"
-          zip -qry lexune-0.0.2.ipa Payload
+          zip -qry lexune-0.0.3.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: lexune-ipa
-          path: lexune-0.0.2.ipa
+          path: lexune-0.0.3.ipa
