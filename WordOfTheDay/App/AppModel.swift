@@ -54,6 +54,8 @@ final class AppModel: ObservableObject {
     /// Words shown on Today this session per language (canonical + explored), so
     /// advancing never serves the same word twice in a sitting.
     private var seenThisSession: [Language: Set<Int>] = [:]
+    @Published private(set) var discoveryBack: [Language: [Word]] = [:]
+    @Published private(set) var discoveryForward: [Language: [Word]] = [:]
     /// The word currently being pronounced, or nil. Drives the speak button's
     /// active state; cleared when speech actually ends (not just when it starts).
     @Published private(set) var speakingWordID: Int?
@@ -345,12 +347,56 @@ final class AppModel: ObservableObject {
     /// the advance is in-app only, so the widget keeps showing the canonical word.
     func assess(_ word: Word, known: Bool) {
         mark(word, known: known)
+        discoveryForward[word.language] = []
+        advanceExploration(from: word)
+    }
+
+    /// Browsing does not mutate saved words, difficulty or review history.
+    func nextDiscovery(from word: Word) {
+        guard focusedWordID == nil else { return }
+        let language = word.language
+        stopSpeaking()
+        if let next = discoveryForward[language]?.popLast() {
+            discoveryBack[language, default: []].append(word)
+            explorationWords[language] = next
+            caughtUpLanguages.remove(language)
+        } else {
+            advanceExploration(from: word)
+        }
+    }
+
+    func previousDiscovery(from word: Word) {
+        guard focusedWordID == nil,
+              let previous = discoveryBack[word.language]?.popLast() else { return }
+        stopSpeaking()
+        discoveryForward[word.language, default: []].append(word)
+        explorationWords[word.language] = previous
+        caughtUpLanguages.remove(word.language)
+    }
+
+    func canGoBack(_ language: Language) -> Bool {
+        !(discoveryBack[language] ?? []).isEmpty
+    }
+
+    func canGoForward(_ language: Language) -> Bool {
+        !(discoveryForward[language] ?? []).isEmpty || !isCaughtUp(language)
+    }
+
+    /// Start a new pass, still excluding words marked known.
+    func restartDiscovery(from word: Word) {
+        guard focusedWordID == nil else { return }
+        let language = word.language
+        seenThisSession[language] = []
+        discoveryBack[language] = []
+        discoveryForward[language] = []
         advanceExploration(from: word)
     }
 
     /// Return a language's Today view to its canonical word of the day.
     func backToToday(_ language: Language) {
         explorationWords[language] = nil
+        discoveryBack[language] = []
+        discoveryForward[language] = []
         caughtUpLanguages.remove(language)
         // Keep `seenThisSession` so resuming the sweep doesn't re-serve words
         // already seen this sitting.
@@ -370,6 +416,7 @@ final class AppModel: ObservableObject {
 
         let skip = seen.union(knownMarkedIDs())
         if let next = service.explorationWord(store: store, language: language, seen: skip) {
+            discoveryBack[language, default: []].append(word)
             explorationWords[language] = next
             caughtUpLanguages.remove(language)
         } else {
