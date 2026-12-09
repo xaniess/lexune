@@ -15,6 +15,7 @@ lexūne is being built around a personal lexicon, not just a word of the day. Th
 - Native SwiftUI app with an offline seed corpus, difficulty calibration and continued word exploration.
 - Home and lock screen widgets, saved words, on-device pronunciation, and FSRS review.
 - An automated macOS build workflow producing an IPA for personal signing.
+- In development for v0.0.2: configurable widget rotation (1, 3, 6, 12 or 24 hours), with exact-word links. Source committed; iOS build and device verification pending.
 - An independent product specification and incremental development plan in [LEXUNE.md](LEXUNE.md).
 
 These baseline features are inherited from the upstream project. The expanded dictionary, semantic exploration, coordinated recommendations, notification scheduling and lūtera visual identity are development targets, not completed features.
