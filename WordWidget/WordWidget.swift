@@ -26,14 +26,21 @@ struct WordProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: WordWidgetConfigurationIntent, in context: Context) async -> Timeline<WordEntry> {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let entries = (0..<5).compactMap { offset in
-            calendar.date(byAdding: .day, value: offset, to: today)
-                .map { entry(for: $0, configuration: configuration) }
+        let now = Date()
+        let store = SharedStore.shared
+        let hours = store.widgetRotationHours
+        let install = store.installDate
+        let selector = service.selector
+        var dates = [now]
+        // Supply the next 24 hours (or five days in daily mode) in advance.
+        let count = hours == 24 ? 5 : max(1, 24 / hours)
+        for _ in 0..<count {
+            let next = selector.nextRotation(after: dates.last ?? now, installDate: install, hours: hours)
+            dates.append(next)
         }
-        let nextMidnight = calendar.date(byAdding: .day, value: 1, to: today) ?? today
-        return Timeline(entries: entries, policy: .after(nextMidnight))
+        let entries = dates.map { entry(for: $0, configuration: configuration) }
+        let refresh = selector.nextRotation(after: dates.last ?? now, installDate: install, hours: hours)
+        return Timeline(entries: entries, policy: .after(refresh))
     }
 
     /// Resolve this widget's configuration against the in-app defaults (App Group).
@@ -44,7 +51,7 @@ struct WordProvider: AppIntentTimelineProvider {
         // "App Default" follows the user's primary (first-enabled) language, so a
         // widget placed before multilanguage existed keeps showing English.
         let language = configuration.language.resolved ?? store.primaryLanguage
-        let word = service.todaysWord(store: store, language: language, now: date)
+        let word = service.widgetWord(store: store, language: language, now: date)
         let baseTheme = store.theme
         let basePrefs = store.widgetPreferences
 
@@ -79,7 +86,7 @@ struct WordWidget: Widget {
                 }
         }
         .configurationDisplayName("lexūne")
-        .description("Your daily word — set this widget's look here, or keep your in-app defaults.")
+        .description("Discover words throughout the day. Set rotation in lexūne Settings.")
         .supportedFamilies(supportedFamilies)
     }
 
