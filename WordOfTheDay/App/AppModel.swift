@@ -18,7 +18,7 @@ final class AppModel: ObservableObject {
     /// utterance) for the app's whole lifetime.
     private let speech = SpeechService()
 
-    enum Tab: Hashable { case today, practice, settings }
+    enum Tab: Hashable { case today, lexicon, practice, settings }
 
     @Published var theme: LFWThemeConfig
     @Published var selectedTab: Tab = .today
