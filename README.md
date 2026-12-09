@@ -29,7 +29,7 @@ git clone https://github.com/xaniess/lexune.git
 cd lexune
 ```
 
-Run the **lexune iOS proof of concept** workflow manually under [Actions](https://github.com/xaniess/lexune/actions). Download the IPA artifact, extract it, and sign/install through Feather with your UDIDRegistrations certificate. Preserve the widget extension and check the shared App Group after signing. The build artifact is not device-signed; a successful build is not evidence that device installation or widget synchronization works.
+Run **lexune iOS preflight tests** to validate the unit suite without packaging an IPA. When ready for a device build, run the **lexune iOS proof of concept** workflow manually under [Actions](https://github.com/xaniess/lexune/actions). Download the IPA artifact, extract it, and sign/install through Feather with your UDIDRegistrations certificate. Preserve the widget extension and check the shared App Group after signing. The build artifact is not device-signed; a successful build is not evidence that device installation or widget synchronization works.
 
 No public release is planned at present.
 
