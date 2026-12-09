@@ -51,6 +51,7 @@
 			<string>studio.lutera.lexune</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>lexune</string>
 				<string>wordoftheday</string>
 			</array>
 		</dict>
