@@ -38,7 +38,7 @@ struct SettingsView: View {
             // The preview deliberately shows the primary (first-enabled)
             // language — the same word an unconfigured "App Default" widget
             // shows. Per-widget languages are previewed on the widget itself.
-            if let word = model.todaysWords.first {
+            if let word = model.service.widgetWord(store: model.store, language: model.store.primaryLanguage) {
                 WidgetPreviewCard(word: word,
                                   theme: model.theme,
                                   widgetPreferences: model.widgetPreferences)
