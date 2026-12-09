@@ -27,6 +27,7 @@ final class SharedStore {
         static let marks = "difficultyMarks"
         static let reviewStates = "reviewStates"
         static let widgetPreferences = "widgetPreferences"
+        static let widgetRotationHours = "lexune.widgetRotationHours"
     }
 
     // MARK: Stars (the Practice list)
@@ -170,6 +171,18 @@ final class SharedStore {
             if let data = try? JSONEncoder().encode(newValue) {
                 defaults.set(data, forKey: Key.widgetPreferences)
             }
+        }
+    }
+
+    /// Global rotation cadence shared with WidgetKit. Default preserves daily mode.
+    var widgetRotationHours: Int {
+        get {
+            let value = defaults.integer(forKey: Key.widgetRotationHours)
+            return [1, 3, 6, 12, 24].contains(value) ? value : 24
+        }
+        set {
+            defaults.set([1, 3, 6, 12, 24].contains(newValue) ? newValue : 24,
+                         forKey: Key.widgetRotationHours)
         }
     }
 
