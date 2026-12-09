@@ -37,13 +37,40 @@ struct DailySelector {
     /// pure function of the same inputs, so the widget stays in lockstep. Cycle 0
     /// uses `salt` unchanged, byte-identical to the pre-reshuffle behavior.
     func word(on date: Date, installDate: Date, salt: UInt64, band: Int, corpus: [Word]) -> Word? {
+        return indexedWord(index: dayIndex(installDate: installDate, on: date), salt: salt, band: band, corpus: corpus)
+    }
+
+    /// Rotating widgets use elapsed real hours, independent of daylight-saving
+    /// gaps. Daily mode retains the original calendar-day sequence.
+    func rotatingWord(on date: Date, installDate: Date, salt: UInt64, band: Int,
+                      corpus: [Word], hours: Int) -> Word? {
+        guard [1, 3, 6, 12].contains(hours) else {
+            return word(on: date, installDate: installDate, salt: salt, band: band, corpus: corpus)
+        }
+        let anchor = calendar.startOfDay(for: installDate)
+        let slot = Int(max(0, date.timeIntervalSince(anchor)) / (Double(hours) * 3600))
+        return indexedWord(index: slot, salt: salt ^ 0x4C45_5855_4E45_0001,
+                           band: band, corpus: corpus)
+    }
+
+    func nextRotation(after date: Date, installDate: Date, hours: Int) -> Date {
+        guard [1, 3, 6, 12].contains(hours) else {
+            return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date))
+                ?? date.addingTimeInterval(86400)
+        }
+        let anchor = calendar.startOfDay(for: installDate)
+        let interval = Double(hours) * 3600
+        let slot = floor(max(0, date.timeIntervalSince(anchor)) / interval)
+        return anchor.addingTimeInterval((slot + 1) * interval)
+    }
+
+    private func indexedWord(index cursor: Int, salt: UInt64, band: Int, corpus: [Word]) -> Word? {
         // Stable base order (by id) so the result is independent of how the
         // corpus array happened to be ordered when loaded.
         let pool = eligible(in: corpus, band: band).sorted { $0.id < $1.id }
         guard !pool.isEmpty else { return nil }
-        let day = dayIndex(installDate: installDate, on: date)
-        let cycle = day / pool.count
-        let index = day % pool.count
+        let cycle = cursor / pool.count
+        let index = cursor % pool.count
         var order = pool.seededShuffled(seed: Self.cycleSeed(salt: salt, cycle: cycle))
         // Boundary guard: if this cycle would open with the word the previous
         // cycle closed with, swap the first two slots. The swap is a property of
