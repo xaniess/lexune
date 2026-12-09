@@ -7,6 +7,14 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
 
+    private func applyLegacyTabAppearance() {
+        if #available(iOS 26.0, *) {
+            // Let the system own the floating Liquid Glass tab bar.
+        } else {
+            TabBarAppearance.apply(theme: model.theme)
+        }
+    }
+
     var body: some View {
         Group {
             if model.onboardingComplete {
@@ -30,8 +38,8 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.4), value: model.onboardingComplete)
-        .onAppear { TabBarAppearance.apply(theme: model.theme) }
-        .onChange(of: model.theme) { _, theme in TabBarAppearance.apply(theme: theme) }
+        .onAppear { applyLegacyTabAppearance() }
+        .onChange(of: model.theme) { _, _ in applyLegacyTabAppearance() }
         // Re-sync on foreground: pick up widget-side star changes and refresh the
         // time-based due count (a card may have come due while backgrounded).
         .onChange(of: scenePhase) { _, phase in
