@@ -11,7 +11,16 @@ permissions:
   contents: read
 
 jobs:
+  lexicon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate lexical pipeline
+        run: |
+          python3 -m unittest discover -s scripts/lexicon
+          python3 scripts/lexicon/build_lexicon.py --output build/lexicon.sqlite
   unit-tests:
+    needs: lexicon
     name: Swift unit tests
     runs-on: macos-15
     timeout-minutes: 30
