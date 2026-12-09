@@ -47,7 +47,7 @@ struct TodayView: View {
     }
 
     private func eyebrow(_ word: Word) -> String {
-        if model.focusedWordID != nil { return "SAVED WORD" }
+        if model.focusedWordID != nil { return model.isStarred(word.id) ? "SAVED WORD" : "DISCOVERED WORD" }
         let stem = model.isExploring(word.language) ? "ANOTHER WORD" : "WORD OF THE DAY"
         guard model.enabledLanguages.count > 1 else { return stem }
         return "\(stem) · \(word.language.displayName.uppercased())"
