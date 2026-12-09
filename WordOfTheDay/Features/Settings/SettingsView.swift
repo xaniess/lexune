@@ -15,6 +15,7 @@ struct SettingsView: View {
                 Form {
                     widgetSection
                     widgetRotationSection
+                    NotificationSettings()
                     widgetBackgroundSection
                     widgetLayoutSection
                     typefaceSection
