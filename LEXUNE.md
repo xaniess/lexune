@@ -32,7 +32,7 @@ The v0.0.1 GitHub Actions build succeeded. Physical installation and App Group b
 ## Milestones
 
 - 0.0.1: compilation and packaging baseline (passed); installation and device checks still open.
-- 0.0.2: own documentation, remove inherited support links, introduce configurable rotating widget selection and exact-word links; retain proven project structure.
+- 0.0.2: own documentation, remove inherited support links, configurable rotating widget selection and exact-word links; source committed, build and device verification pending. Retain proven project structure.
 - 0.0.3: lexical schema, reproducible source ingestion and corpus quality gates; no bulk import until licenses are checked.
 - 0.0.4: richer discovery and learning history; notification scheduler.
 - 0.1.0: coherent lūtera UI, integrated personal-use replacement for Monkey Taps.
