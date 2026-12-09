@@ -14,6 +14,7 @@ struct SettingsView: View {
             NavigationStack {
                 Form {
                     widgetSection
+                    widgetRotationSection
                     widgetBackgroundSection
                     widgetLayoutSection
                     typefaceSection
@@ -60,6 +61,26 @@ struct SettingsView: View {
             Text("Home Screen widget")
         } footer: {
             Text("These set the default look for your widgets. Each widget on the Home Screen can also be customized on its own — long-press it and tap Edit Widget.")
+                .foregroundStyle(palette.secondaryText)
+        }
+    }
+
+    private var widgetRotationSection: some View {
+        Section {
+            Picker("New word", selection: Binding(
+                get: { model.widgetRotationHours },
+                set: { model.setWidgetRotationHours($0) }
+            )) {
+                Text("Once a day").tag(24)
+                Text("Every 12 hours").tag(12)
+                Text("Every 6 hours").tag(6)
+                Text("Every 3 hours").tag(3)
+                Text("Every hour").tag(1)
+            }
+        } header: {
+            Text("Widget rotation")
+        } footer: {
+            Text("lexūne prepares words ahead of time. iOS decides when widgets actually refresh.")
                 .foregroundStyle(palette.secondaryText)
         }
     }
@@ -274,16 +295,16 @@ struct SettingsView: View {
             Label("Free. No account, no tracking, no analytics.", systemImage: "lock.fill")
                 .font(.footnote)
                 .foregroundStyle(palette.secondaryText)
-            Link(destination: AppLinks.support) {
-                Label("Support & feedback", systemImage: "lifepreserver")
-            }
-            Link(destination: AppLinks.privacy) {
-                Label("Privacy policy", systemImage: "hand.raised")
+            Text("lexūne · a personal lūtera project")
+                .font(.footnote)
+                .foregroundStyle(palette.secondaryText)
+            Link(destination: AppLinks.repository) {
+                Label("Upstream source & attribution", systemImage: "book.closed")
             }
             DisclosureGroup("Acknowledgements") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("The English word list and its definitions were written for this app and are dedicated to the public domain (CC0) — free for anyone to use.")
-                    Text("The Japanese word list, kana readings, and JLPT-level difficulty bands derive from Jonathan Waller's JLPT resources (tanos.co.uk, CC BY), via the community-maintained jamsinclair/open-anki-jlpt-decks (MIT). The English definitions shown for Japanese words were written for this app.")
+                    Text("The initial English word list and its definitions were written for A New Word Every Day and are dedicated to the public domain (CC0) — free for anyone to use.")
+                    Text("The Japanese word list, kana readings, and JLPT-level difficulty bands derive from Jonathan Waller's JLPT resources (tanos.co.uk, CC BY), via the community-maintained jamsinclair/open-anki-jlpt-decks (MIT). The English definitions shown for Japanese words were written for the upstream app.")
                     Text("Typefaces — Fraunces, Literata, Newsreader, Source Serif 4, Inter, Source Sans 3, Recursive — are licensed under the SIL Open Font License 1.1.")
                     Text("Review scheduling uses FSRS-6, implemented on-device (algorithm ported from open-spaced-repetition/py-fsrs, MIT License).")
                     Text("App source code is MIT licensed.")
