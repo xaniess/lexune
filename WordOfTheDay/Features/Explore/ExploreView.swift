@@ -34,7 +34,7 @@ struct ExploreView: View {
                                 NavigationLink(value: ExploreRequest(title: selected.title, query: selected.query, wordLookup: false)) {
                                     Label("Open volume", systemImage: "book")
                                         .frame(maxWidth: .infinity, minHeight: 44)
-                                }.buttonStyle(.borderedProminent)
+                                }.modifier(LexuneGlassButton(prominent: true))
                             }
                         }
                         DisclosureGroup("All volumes") { categoryList(volumes) }
@@ -51,7 +51,7 @@ struct ExploreView: View {
                         NavigationLink(value: ExploreRequest(title: input, query: input, wordLookup: wordLookup)) {
                             Label(wordLookup ? "Look up word" : "Explore this meaning", systemImage: "magnifyingglass")
                                 .frame(maxWidth: .infinity, minHeight: 44)
-                        }.buttonStyle(.borderedProminent)
+                        }.modifier(LexuneGlassButton(prominent: true))
                         if !wordLookup {
                             Button("Save as a personal volume", systemImage: "bookmark") { saveVolume() }
                                 .disabled(saved.count >= 100 || saved.contains { $0.query.caseInsensitiveCompare(input) == .orderedSame })
@@ -97,31 +97,8 @@ struct ExploreView: View {
                                 proxy.scrollTo(volume.id, anchor: .center)
                             }
                         } label: {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(active ? Color(red: 0.98, green: 0.96, blue: 0.93) : crimson)
-                                RoundedRectangle(cornerRadius: 3)
-                                    .strokeBorder(active ? crimson.opacity(0.55) : Color.white.opacity(0.25), lineWidth: 1)
-                                    .padding(5)
-                                if active {
-                                    VStack(spacing: 12) {
-                                        Text("lexūne").font(.caption2)
-                                        Text(volume.title).font(.system(.title3, design: .serif))
-                                            .multilineTextAlignment(.center).lineLimit(4)
-                                        Image(systemName: "book.closed").font(.title2)
-                                    }.padding(13).foregroundStyle(crimson)
-                                } else {
-                                    Text(volume.title).font(.system(size: 12, design: .serif))
-                                        .lineLimit(1).fixedSize().rotationEffect(.degrees(-90))
-                                        .foregroundStyle(.white)
-                                }
-                            }
-                            .frame(width: active ? 145 : 44, height: 205)
-                            .overlay(alignment: .leading) {
-                                Rectangle().fill(Color.black.opacity(0.10)).frame(width: 4)
-                            }
-                            .rotation3DEffect(.degrees(active || reduceMotion ? 0 : -8),
-                                              axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+                            ExploreBookFace(volume: volume, active: active,
+                                            reduceMotion: reduceMotion)
                         }
                         .buttonStyle(.plain)
                         .id(volume.id)
@@ -129,6 +106,7 @@ struct ExploreView: View {
                         .accessibilityAddTraits(active ? .isSelected : [])
                     }
                 }.padding(.vertical, 8)
+                    .padding(.horizontal, 4)
             }
         }
     }
