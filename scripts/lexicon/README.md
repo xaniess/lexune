@@ -51,3 +51,27 @@ and https://en-word.net/downloads.
 
 The fixture test does not need Wn or network access. Real-source validation and
 runtime SQLite integration remain outstanding.
+
+## Frequency-ranked expansion candidates
+
+After the WordNet download and seed import, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r scripts/lexicon/requirements-frequency.txt
+.\.venv\Scripts\python.exe scripts/lexicon/select_candidates.py --database build/lexicon.sqlite --output build/english-candidates.csv
+```
+
+This uses Wn and wordfreq 3.1.1 to shortlist up to 4,000 new headwords in each
+of three Zipf frequency ranges: [2,3), [3,4), and [4,5). The actual count
+depends on the source. It excludes existing seed entries, uppercase forms,
+multiword terms and non-ASCII forms in this first pass. These are frequency
+tiers, not difficulty ratings or quality guarantees. The CSV is a staging
+artifact; the runtime corpus and lexicon database are unchanged. Later passes
+must validate senses, register, suitability, examples and discovery difficulty.
+
+Frequency source: Robyn Speer, wordfreq 3.1.1, Apache-2.0 code and separately
+licensed data (including CC BY-SA 4.0). Preserve the upstream NOTICE and
+applicable attribution/share-alike requirements for redistributed derived data:
+https://github.com/rspeer/wordfreq/blob/master/NOTICE.md .
+The candidate file remains local under build/. No public redistribution is
+planned. Fixture tests need neither external package nor internet.
