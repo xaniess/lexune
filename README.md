@@ -8,7 +8,7 @@ A personal vocabulary companion by lūtera. Discover expressive, useful language
 
 ## Direction
 
-lexūne is being built around a personal lexicon, not just a word of the day. The goal is to connect active browsing, home and lock screen widgets, and configurable word notifications to a single learning experience.
+lexūne is being built around a personal lexicon, not just a word of the day. The goal is to connect active browsing, home and lock screen widgets, and configurable word notifications to a single learning experience. The next design replaces the Lexicon tab with Explore: category browsing, word lookup and offline phrase-to-word search. See [Explore](docs/EXPLORE.md) and [visual specification](DESIGN.md). These are planned features.
 
 ## What's here today
 
