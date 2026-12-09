@@ -12,6 +12,7 @@ struct TodayView: View {
     /// Bumped on each mark tap to fire selection haptics — tactile confirmation
     /// the tap registered even when the day's word doesn't change.
     @State private var markFeedback = 0
+    @State private var browseFeedback = 0
 
     private var typeface: LFWTypeface { model.theme.typeface }
     private var palette: LFWPaletteColors { model.theme.colors }
@@ -117,7 +118,11 @@ struct TodayView: View {
                 .foregroundStyle(palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer()
+            Spacer(minLength: 12)
+
+            if model.focusedWordID == nil {
+                discoveryControls(word)
+            }
 
             // The daily / "keep going" flow advances to a fresh word on each
             // assessment; the deep-linked saved-word view just records the mark.
@@ -125,6 +130,40 @@ struct TodayView: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func discoveryControls(_ word: Word) -> some View {
+        HStack {
+            Button {
+                browseFeedback += 1
+                model.previousDiscovery(from: word)
+            } label: {
+                Label("Previous", systemImage: "chevron.up")
+                    .frame(minHeight: 44)
+            }
+            .disabled(!model.canGoBack(word.language))
+            Spacer()
+            if model.canGoForward(word.language) {
+                Button {
+                    browseFeedback += 1
+                    model.nextDiscovery(from: word)
+                } label: {
+                    Label("Next word", systemImage: "chevron.down")
+                        .frame(minHeight: 44)
+                }
+            } else {
+                Button {
+                    browseFeedback += 1
+                    model.restartDiscovery(from: word)
+                } label: {
+                    Label("New pass", systemImage: "arrow.clockwise")
+                        .frame(minHeight: 44)
+                }
+            }
+        }
+        .font(LFWTypography.font(.uiBody, typeface: typeface, size: 15))
+        .tint(palette.accent)
+        .sensoryFeedback(.selection, trigger: browseFeedback)
     }
 
     private func speakButton(_ word: Word) -> some View {
@@ -208,14 +247,14 @@ struct TodayView: View {
 
     private func caption(mark: Bool?, caughtUp: Bool, advances: Bool) -> String {
         if caughtUp {
-            return "That's every word at your level for now — check back tomorrow, or raise your level in Settings."
+            return "You reached the end of this pass. Start another, or change your level in Settings."
         }
         switch mark {
         case .some(true):  return "Marked as known — we'll move you toward rarer words."
         case .some(false): return "New one for you — saved to Practice."
         case .none:
             return advances
-                ? "Know it or not — either way we'll show you another."
+                ? "Browse freely, or tell lexūne what you already know."
                 : "Did you already know this word?"
         }
     }
