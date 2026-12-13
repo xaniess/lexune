@@ -182,23 +182,25 @@ struct WordWidgetView: View {
 
     private var cardChrome: some View {
         RoundedRectangle(cornerRadius: LFWRadius.surface, style: .continuous)
-            .fill(palette.surface)
+            .fill(entry.theme.palette.isLexuneEditorial ? Color.clear : palette.surface)
             .overlay(
                 RoundedRectangle(cornerRadius: LFWRadius.surface, style: .continuous)
-                    .strokeBorder(palette.primaryText.opacity(0.10), lineWidth: 1)
+                    .strokeBorder(palette.primaryText.opacity(entry.theme.palette.isLexuneEditorial ? 0 : 0.10), lineWidth: 1)
             )
     }
 
     private func header(_ word: Word, compact: Bool, starSize: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(compact ? "LEXŪNE" : "DISCOVER A WORD")
+                Text(entry.theme.palette.isLexuneEditorial ? "lexūne" : (compact ? "LEXŪNE" : "DISCOVER A WORD"))
                     .font(LFWTypography.font(.eyebrow, typeface: typeface, size: compact ? 9 : 10))
                     .kerning(compact ? 1.2 : 1.5)
                     .foregroundStyle(palette.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Capsule().fill(palette.accent).frame(width: 20, height: 2.5)
+                if !entry.theme.palette.isLexuneEditorial {
+                    Capsule().fill(palette.accent).frame(width: 20, height: 2.5)
+                }
             }
             Spacer(minLength: 4)
             starButton(word, size: starSize)
