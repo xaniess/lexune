@@ -16,6 +16,9 @@ public struct WidgetBackground: View {
     private var palette: LFWPaletteColors { theme.colors }
 
     public var body: some View {
+        if theme.palette.isLexuneEditorial, style != .accent {
+            palette.backgroundTop
+        } else {
         switch style {
         case .blobs:
             LFWThemedBackground(config: theme, animated: false)
@@ -29,6 +32,7 @@ public struct WidgetBackground: View {
                 RadialGradient(colors: [palette.accent.opacity(0.55), .clear],
                                center: .topTrailing, startRadius: 0, endRadius: 280)
             }
+        }
         }
     }
 }
