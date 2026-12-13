@@ -72,7 +72,7 @@ struct LexiconDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(entry.headword)
-                    .font(.system(size: 44, weight: .regular, design: .serif))
+                    .font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46))
                     .minimumScaleFactor(0.55)
                     .accessibilityAddTraits(.isHeader)
                 if let word = model.service.word(id: Int(entry.id)), entry.curated {
@@ -94,7 +94,7 @@ struct LexiconDetailView: View {
                     VStack(alignment: .leading, spacing: 9) {
                         Text(pos(sense.partOfSpeech)).font(.subheadline).italic()
                             .foregroundStyle(.secondary)
-                        Text(sense.definition).font(.system(.title3, design: .serif))
+                        Text(sense.definition).font(LFWTypography.font(.definition, typeface: model.theme.typeface, size: 22))
                         if !sense.related.isEmpty {
                             Text("Related meanings").font(.caption).foregroundStyle(.secondary)
                             ForEach(sense.related) { related in
