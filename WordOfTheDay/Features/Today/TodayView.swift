@@ -13,6 +13,11 @@ struct TodayView: View {
     /// the tap registered even when the day's word doesn't change.
     @State private var markFeedback = 0
     @State private var browseFeedback = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 60
+    @ScaledMetric(relativeTo: .title2) private var definitionSize: CGFloat = 24
+    private var uiTypeface: LFWTypeface { model.theme.palette.isLexuneEditorial ? .inter : typeface }
 
     private var typeface: LFWTypeface { model.theme.typeface }
     private var palette: LFWPaletteColors { model.theme.colors }
@@ -69,83 +74,95 @@ struct TodayView: View {
     private func todayButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label("Today", systemImage: "arrow.uturn.backward")
-                .font(LFWTypography.font(.uiBody, typeface: typeface, size: 13))
+                .font(LFWTypography.font(.uiBody, typeface: uiTypeface, size: 13))
         }
         .tint(palette.accent)
     }
 
     private func content(_ word: Word) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 12) {
-                // The longest eyebrow ("ANOTHER WORD · JAPANESE") plus the Today
-                // button and two icons can't share one line on a compact phone;
-                // wrap rather than truncate so the language never reads "ENGLI…".
-                Text(eyebrow(word))
-                    .font(LFWTypography.font(.eyebrow, typeface: typeface))
-                    .kerning(2)
+        GeometryReader { geometry in
+            if dynamicTypeSize.isAccessibilitySize || geometry.size.height < 490 {
+                // A real scrolling fallback avoids trapping large text behind controls.
+                // Previous/Next remain available when the vertical gesture belongs to scrolling.
+                ScrollView {
+                    readingLayout(word, fill: false)
+                        .frame(minHeight: geometry.size.height)
+                }
+            } else {
+                readingLayout(word, fill: true)
+                    .contentShape(Rectangle())
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 36).onEnded { gesture in
+                            guard model.focusedWordID == nil else { return }
+                            let x = gesture.translation.width
+                            let y = gesture.translation.height
+                            guard abs(y) > 55, abs(y) > abs(x) * 1.5 else { return }
+                            if y < 0, model.canGoForward(word.language) {
+                                browseFeedback += 1
+                                model.nextDiscovery(from: word)
+                            } else if y > 0, model.canGoBack(word.language) {
+                                browseFeedback += 1
+                                model.previousDiscovery(from: word)
+                            }
+                        }
+                    )
+            }
+        }
+    }
+
+    private func readingLayout(_ word: Word, fill: Bool) -> some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 8) {
+                Text("lexūne")
+                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 27))
                     .foregroundStyle(palette.accent)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 12)
-                // Viewing a saved or "keep going" word is transient: offer an
-                // explicit way back to the actual daily word.
-                backToTodayButton(word)
+                    .accessibilityLabel("lexūne")
+                Spacer(minLength: 8)
                 speakButton(word)
                 starButton(word)
             }
-
-            HeroWordView(word: word.word, typeface: typeface, color: palette.primaryText, size: 60)
-
-            if let reading = word.displayReading {
-                Text(reading)
-                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 20))
-                    .foregroundStyle(palette.secondaryText)
+            if fill { Spacer(minLength: 12) }
+            VStack(spacing: 12) {
+                Text(eyebrow(word))
+                    .font(LFWTypography.font(.eyebrow, typeface: uiTypeface))
+                    .kerning(1.5)
+                    .foregroundStyle(palette.accent)
+                    .multilineTextAlignment(.center)
+                HeroWordView(word: word.word, typeface: typeface, color: palette.primaryText,
+                             size: min(heroSize, 104), animateOnAppear: !reduceMotion,
+                             wraps: dynamicTypeSize.isAccessibilitySize)
+                    .frame(maxWidth: .infinity)
+                if let reading = word.displayReading {
+                    Text(reading)
+                        .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 20))
+                        .foregroundStyle(palette.secondaryText)
+                }
+                if let romaji = word.romaji {
+                    Text(romaji)
+                        .font(LFWTypography.font(.uiBody, typeface: uiTypeface, size: 16))
+                        .foregroundStyle(palette.secondaryText)
+                }
+                Text(word.partOfSpeechLabel)
+                    .font(LFWTypography.font(.partOfSpeech, typeface: typeface, size: 17))
+                    .italic()
+                    .foregroundStyle(palette.accent)
+                Text(word.definition)
+                    .font(LFWTypography.font(.definition, typeface: typeface, size: definitionSize))
+                    .foregroundStyle(palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-
-            // Rōmaji so learners who don't read kana can still say the word.
-            if let romaji = word.romaji {
-                Text(romaji)
-                    .font(LFWTypography.font(.uiBody, typeface: typeface, size: 16))
-                    .foregroundStyle(palette.secondaryText.opacity(0.85))
-            }
-
-            Text(word.partOfSpeechLabel)
-                .font(LFWTypography.font(.partOfSpeech, typeface: typeface))
-                .foregroundStyle(palette.accent)
-
-            Text(word.definition)
-                .font(LFWTypography.font(.definition, typeface: typeface))
-                .foregroundStyle(palette.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 12)
-
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            backToTodayButton(word)
+            if fill { Spacer(minLength: 12) }
             if model.focusedWordID == nil {
                 discoveryControls(word)
             }
-
-            // The daily / "keep going" flow advances to a fresh word on each
-            // assessment; the deep-linked saved-word view just records the mark.
             knowControls(word, advances: model.focusedWordID == nil)
         }
-        .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .contentShape(Rectangle())
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 36).onEnded { gesture in
-                guard model.focusedWordID == nil else { return }
-                let x = gesture.translation.width
-                let y = gesture.translation.height
-                guard abs(y) > 55, abs(y) > abs(x) * 1.5 else { return }
-                if y < 0, model.canGoForward(word.language) {
-                    browseFeedback += 1
-                    model.nextDiscovery(from: word)
-                } else if y > 0, model.canGoBack(word.language) {
-                    browseFeedback += 1
-                    model.previousDiscovery(from: word)
-                }
-            }
-        )
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil)
     }
 
     private func discoveryControls(_ word: Word) -> some View {
@@ -177,7 +194,7 @@ struct TodayView: View {
                 }
             }
         }
-        .font(LFWTypography.font(.uiBody, typeface: typeface, size: 15))
+        .font(LFWTypography.font(.uiBody, typeface: uiTypeface, size: 15))
         .tint(palette.accent)
         .sensoryFeedback(.selection, trigger: browseFeedback)
     }
@@ -200,7 +217,7 @@ struct TodayView: View {
         Button {
             model.toggleStar(word.id)
         } label: {
-            Image(systemName: model.isStarred(word.id) ? "star.fill" : "star")
+            Image(systemName: model.isStarred(word.id) ? "bookmark.fill" : "bookmark")
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(model.isStarred(word.id) ? palette.accent : palette.secondaryText)
                 .frame(minWidth: 44, minHeight: 44)
@@ -231,22 +248,21 @@ struct TodayView: View {
                 } label: {
                     markLabel("I know this", systemImage: "checkmark", selected: mark == true)
                 }
-                // Primary emphasis defaults to "I know this" until a choice is
-                // made, then follows the chosen answer.
-                .buttonStyle(.themedCTA(palette: palette, filled: mark != false))
+                // Neither assessment is emphasized until explicitly selected.
+                .buttonStyle(.themedCTA(palette: palette, filled: mark == true))
             }
 
             // Always present (fixed height, no layout jump) so every tap is
             // acknowledged — the next word, or a note when the band is exhausted.
             Text(caption(mark: mark, caughtUp: caughtUp, advances: advances))
-                .font(LFWTypography.font(.uiBody, typeface: typeface, size: 12))
+                .font(LFWTypography.font(.uiBody, typeface: uiTypeface, size: 12))
                 .foregroundStyle(caughtUp || mark != nil ? palette.accent : palette.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .multilineTextAlignment(.center)
                 .animation(.easeInOut(duration: 0.2), value: mark)
                 .animation(.easeInOut(duration: 0.2), value: caughtUp)
         }
-        .font(LFWTypography.font(.uiBody, typeface: typeface, size: 15))
+        .font(LFWTypography.font(.uiBody, typeface: uiTypeface, size: 15))
         .sensoryFeedback(.selection, trigger: markFeedback)
     }
 
@@ -270,8 +286,8 @@ struct TodayView: View {
             return "You reached the end of this pass. Start another, or change your level in Settings."
         }
         switch mark {
-        case .some(true):  return "Marked as known — we'll move you toward rarer words."
-        case .some(false): return "New one for you — saved to Practice."
+        case .some(true):  return "Marked as known. We'll adjust your level."
+        case .some(false): return "New one for you. Saved to Practice."
         case .none:
             return advances
                 ? "Browse freely, or tell lexūne what you already know."
