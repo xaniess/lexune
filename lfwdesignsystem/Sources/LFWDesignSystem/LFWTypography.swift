@@ -93,6 +93,7 @@ public struct LFWThemedBackground: View {
     public let config: LFWThemeConfig
     public var animated: Bool
     @State private var drift = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(config: LFWThemeConfig, animated: Bool = true) {
         self.config = config
@@ -105,14 +106,14 @@ public struct LFWThemedBackground: View {
             LinearGradient(colors: [colors.backgroundTop, colors.backgroundBottom],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             if !config.palette.isLexuneEditorial {
-            blob(colors.accent.opacity(0.18), size: 320, x: drift ? -120 : -160, y: drift ? -260 : -315)
-            blob(colors.backgroundBottom.opacity(0.30), size: 305, x: drift ? 150 : 115, y: drift ? 305 : 350)
-            blob(colors.accent.opacity(0.10), size: 225, x: drift ? 145 : 175, y: drift ? -210 : -160)
+                blob(colors.accent.opacity(0.18), size: 320, x: drift ? -120 : -160, y: drift ? -260 : -315)
+                blob(colors.backgroundBottom.opacity(0.30), size: 305, x: drift ? 150 : 115, y: drift ? 305 : 350)
+                blob(colors.accent.opacity(0.10), size: 225, x: drift ? 145 : 175, y: drift ? -210 : -160)
             }
         }
         .ignoresSafeArea()
         .onAppear {
-            guard animated, !config.palette.isLexuneEditorial else { return }
+            guard animated, !reduceMotion, !config.palette.isLexuneEditorial else { return }
             withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true }
         }
     }
