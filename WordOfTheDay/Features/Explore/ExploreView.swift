@@ -1,6 +1,8 @@
 import SwiftUI
+import LFWDesignSystem
 
 struct ExploreView: View {
+    @EnvironmentObject private var model: AppModel
     @AppStorage("lexune.explore.uniqueness") private var uniqueness = 60.0
     @AppStorage("lexune.explore.volumes") private var savedJSON = "[]"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -8,7 +10,7 @@ struct ExploreView: View {
     @State private var selectedID = ExploreVolume.builtIn[0].id
     @State private var wordLookup = false
 
-    private let crimson = Color(red: 138/255.0, green: 0, blue: 1/255.0)
+    private var crimson: Color { model.theme.colors.accent }
     private var saved: [ExploreVolume] {
         (try? JSONDecoder().decode([ExploreVolume].self, from: Data(savedJSON.utf8))) ?? []
     }
@@ -20,16 +22,16 @@ struct ExploreView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("explore.").font(.system(.largeTitle, design: .serif))
+                    Text("explore").font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 42))
                         .accessibilityAddTraits(.isHeader)
                     Text("A library of language waiting to be discovered.")
                         .foregroundStyle(.secondary)
                     if input.isEmpty {
-                        Text("The library").font(.system(.title2, design: .serif))
+                        Text("The library").font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 24))
                         shelf
                         if let selected {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(selected.title).font(.system(.title, design: .serif))
+                                Text(selected.title).font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 28))
                                 Text(selected.subtitle).foregroundStyle(.secondary)
                                 NavigationLink(value: ExploreRequest(title: selected.title, query: selected.query, wordLookup: false)) {
                                     Label("Open volume", systemImage: "book")
@@ -73,6 +75,7 @@ struct ExploreView: View {
                     }
                 }.padding(24)
             }
+            .background(model.theme.colors.backgroundTop)
             .searchable(text: $search, prompt: "A word, a feeling, a thought...")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: ExploreRequest.self) { request in
@@ -121,7 +124,7 @@ struct ExploreView: View {
         NavigationLink(value: ExploreRequest(title: volume.title, query: volume.query, wordLookup: false)) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(volume.title).font(.system(.headline, design: .serif))
+                    Text(volume.title).font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 20))
                     Text(volume.subtitle).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -224,8 +227,8 @@ private struct ExploreResultsView: View {
                     ForEach(Array(matches.enumerated()), id: \.element.id) { index, match in
                         ScrollView {
                             VStack(alignment: .leading, spacing: 18) {
-                                Text(match.headword).font(.system(.largeTitle, design: .serif))
-                                Text(match.definition).font(.system(.title2, design: .serif))
+                                Text(match.headword).font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46))
+                                Text(match.definition).font(LFWTypography.font(.definition, typeface: model.theme.typeface, size: 24))
                                 Text(match.source).font(.caption).foregroundStyle(.secondary)
                                 NavigationLink("All meanings", value: entry(match))
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(28)
@@ -243,7 +246,7 @@ private struct ExploreResultsView: View {
                 List(matches) { match in
                     NavigationLink(value: entry(match)) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(match.headword).font(.system(.title2, design: .serif))
+                            Text(match.headword).font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 24))
                             Text(match.definition).font(.subheadline)
                             Text(match.source).font(.caption2).foregroundStyle(.secondary)
                         }.padding(.vertical, 5)
