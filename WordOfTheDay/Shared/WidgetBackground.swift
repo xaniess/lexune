@@ -19,7 +19,7 @@ public struct WidgetBackground: View {
         if theme.palette.isLexuneEditorial, style != .accent {
             palette.backgroundTop
         } else {
-        switch style {
+            switch style {
         case .blobs:
             LFWThemedBackground(config: theme, animated: false)
         case .gradient:
@@ -29,7 +29,7 @@ public struct WidgetBackground: View {
             ZStack {
                 LinearGradient(colors: [palette.backgroundTop, palette.backgroundBottom],
                                startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [palette.accent.opacity(0.55), .clear],
+                RadialGradient(colors: [palette.accent.opacity(theme.palette.isLexuneEditorial ? 0.10 : 0.55), .clear],
                                center: .topTrailing, startRadius: 0, endRadius: 280)
             }
         }
