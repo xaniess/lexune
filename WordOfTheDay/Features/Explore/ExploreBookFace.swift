@@ -1,4 +1,5 @@
 import SwiftUI
+import LFWDesignSystem
 
 /// Two perpendicular faces with an expanding layout slot. A lightweight
 /// native prototype, not a physically rendered 3D book.
@@ -51,12 +52,11 @@ struct ExploreBookFace: View {
                     .tracking(2)
                 Spacer(minLength: 4)
                 Text(volume.title)
-                    .font(.system(.title3, design: .serif))
+                    .font(LFWTypography.font(.uiTitle, typeface: .newsreader, size: 22))
                     .multilineTextAlignment(.center)
                     .lineLimit(4)
                     .minimumScaleFactor(0.65)
-                Image(systemName: "book.closed")
-                    .font(.system(size: 23, weight: .ultraLight))
+                Capsule().fill(binding.opacity(0.65)).frame(width: 24, height: 1)
                 Spacer(minLength: 4)
                 Text(volume.subtitle)
                     .font(.caption2)
@@ -70,7 +70,11 @@ struct ExploreBookFace: View {
             RoundedRectangle(cornerRadius: 1).fill(binding).frame(width: 9)
         }
         .overlay(alignment: .trailing) {
-            Rectangle().fill(binding.opacity(0.10)).frame(width: 3)
+            HStack(spacing: 1) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Rectangle().fill(binding.opacity(0.14)).frame(width: 1)
+                }
+            }.padding(.vertical, 3)
         }
     }
 
@@ -86,7 +90,7 @@ struct ExploreBookFace: View {
                 Rectangle().fill(Color.white.opacity(0.45)).frame(height: 1)
             }.padding(9)
             Text(volume.title)
-                .font(.system(size: 12, design: .serif))
+                .font(LFWTypography.font(.uiBody, typeface: .newsreader, size: 13))
                 .lineLimit(1)
                 .frame(width: 168)
                 .rotationEffect(.degrees(-90))
