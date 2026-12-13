@@ -56,7 +56,9 @@ struct ReviewSessionView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(palette.secondaryText)
+                    .frame(minWidth: 44, minHeight: 44)
             }
+            .modifier(LexuneGlassButton())
             .accessibilityLabel("Close study session")
             Spacer()
             if queue.current != nil {
@@ -69,6 +71,7 @@ struct ReviewSessionView: View {
             // Invisible twin of the close button so the counter stays centred.
             Image(systemName: "xmark")
                 .font(.system(size: 16, weight: .semibold))
+                .frame(minWidth: 44, minHeight: 44)
                 .opacity(0)
                 .accessibilityHidden(true)
         }
@@ -119,7 +122,7 @@ struct ReviewSessionView: View {
                 Button { reveal() } label: {
                     Text("Reveal").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.themedCTA(palette: palette, filled: true))
+                .buttonStyle(.themedCTA(palette: palette, filled: true, accentFilled: model.theme.palette.isLexuneEditorial))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
