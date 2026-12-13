@@ -241,7 +241,7 @@ struct TodayView: View {
                 } label: {
                     markLabel("New to me", systemImage: "arrow.down", selected: mark == false)
                 }
-                .buttonStyle(.themedCTA(palette: palette, filled: mark == false))
+                .buttonStyle(.themedCTA(palette: palette, filled: mark == false, accentFilled: model.theme.palette.isLexuneEditorial))
 
                 Button {
                     recordAssessment(word, known: true, advances: advances)
@@ -249,7 +249,7 @@ struct TodayView: View {
                     markLabel("I know this", systemImage: "checkmark", selected: mark == true)
                 }
                 // Neither assessment is emphasized until explicitly selected.
-                .buttonStyle(.themedCTA(palette: palette, filled: mark == true))
+                .buttonStyle(.themedCTA(palette: palette, filled: mark == true, accentFilled: model.theme.palette.isLexuneEditorial))
             }
 
             // Always present (fixed height, no layout jump) so every tap is
