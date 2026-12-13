@@ -42,7 +42,7 @@ struct OnboardingView: View {
             case .calibrate(let language): calibrate(language)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
         .fullScreenCover(item: $assessing) { language in
             selfAssess(language)
         }
@@ -55,9 +55,9 @@ struct OnboardingView: View {
             TabView(selection: $page) {
                 introPage(
                     symbol: "character.book.closed.fill",
-                    eyebrow: "One word a day",
+                    eyebrow: "A little more language",
                     title: "Grow a sharper\nvocabulary, daily.",
-                    message: "Each day, a new word — English, Japanese, or both — on your Home Screen and here. Beautiful type, your colors.",
+                    message: "Discover new words in English or Japanese, on your Home Screen and here. Learn at your own pace.",
                     cta: "Next", action: { advance(to: 1) }
                 ).tag(0)
 
@@ -65,7 +65,7 @@ struct OnboardingView: View {
                     symbol: "lock.fill",
                     eyebrow: "Yours alone",
                     title: "Free. No login.\nNothing leaves your phone.",
-                    message: "No account, no servers, no tracking, no analytics. Your stars and settings stay on this device.",
+                    message: "No account, no servers, no tracking. Your saved words and settings stay on this device.",
                     cta: "Next", action: { advance(to: 2) }
                 ).tag(1)
 
@@ -79,7 +79,13 @@ struct OnboardingView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
 
-            LFWPageDots(count: 3, index: page)
+            HStack(spacing: 7) {
+                ForEach(0..<3, id: \.self) { dot in
+                    Capsule().fill(dot == page ? palette.accent : palette.secondaryText.opacity(0.25))
+                        .frame(width: dot == page ? 18 : 6, height: 6)
+                }
+            }
+            .accessibilityLabel("Page \(page + 1) of 3")
                 .padding(.top, 12)
                 .allowsHitTesting(false)
         }
@@ -87,18 +93,56 @@ struct OnboardingView: View {
 
     private func introPage(symbol: String, eyebrow: String, title: String,
                            message: String, cta: String, action: @escaping () -> Void) -> some View {
-        LFWOnboardingScaffold(symbol: symbol, eyebrow: eyebrow, title: title) {
-            LFWOnboardingMessage(message)
+        editorialScaffold(symbol: symbol, eyebrow: eyebrow, title: title) {
+            Text(message)
+                .font(LFWTypography.font(.uiBody, typeface: .inter))
+                .foregroundStyle(palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         } footer: {
             Button(cta, action: action)
-                .buttonStyle(.lfwCTA)
+                .buttonStyle(.themedCTA(palette: palette))
+        }
+    }
+
+    private func editorialScaffold<Content: View, Footer: View>(
+        symbol: String, eyebrow: String, title: String,
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder footer: () -> Footer
+    ) -> some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Text("lexūne")
+                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 26))
+                    .foregroundStyle(palette.accent)
+                Image(systemName: symbol)
+                    .font(.system(size: 32, weight: .light))
+                    .foregroundStyle(palette.accent)
+                    .accessibilityHidden(true)
+                Text(eyebrow.uppercased())
+                    .font(LFWTypography.font(.eyebrow, typeface: .inter))
+                    .tracking(1.5)
+                    .foregroundStyle(palette.accent)
+                Text(title)
+                    .font(LFWTypography.font(.heroWord, typeface: typeface, size: 38))
+                    .foregroundStyle(palette.primaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                content()
+                footer()
+                    .padding(.top, 12)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 48)
         }
     }
 
     // MARK: Language selection
 
     private var languagePicker: some View {
-        LFWOnboardingScaffold(symbol: "globe.asia.australia.fill",
+        editorialScaffold(symbol: "globe.asia.australia.fill",
                               eyebrow: "What are you learning?",
                               title: "Pick your\nlanguages.") {
             VStack(spacing: 12) {
@@ -123,7 +167,7 @@ struct OnboardingView: View {
             }
         } footer: {
             Button("Continue") { startLevelFlow() }
-                .buttonStyle(.lfwCTA)
+                .buttonStyle(.themedCTA(palette: palette))
                 .disabled(selected.isEmpty)
                 .opacity(selected.isEmpty ? 0.5 : 1)
         }
@@ -163,7 +207,7 @@ struct OnboardingView: View {
                 pickedLevel = model.defaultBand
                 assessing = language
             } label: {
-                Label("Skip swiping — set my level", systemImage: "slider.horizontal.3")
+                Label("Skip swiping, set my level", systemImage: "slider.horizontal.3")
             }
             .buttonStyle(.themedCTA(palette: palette, filled: false))
             .padding(.horizontal, 24)
@@ -176,7 +220,7 @@ struct OnboardingView: View {
     private func selfAssess(_ language: Language) -> some View {
         ZStack {
             LFWThemedBackground(config: model.theme)
-            LFWOnboardingScaffold(symbol: "slider.horizontal.3",
+            editorialScaffold(symbol: "slider.horizontal.3",
                                   eyebrow: language.displayName,
                                   title: "Where would you\nplace yourself?") {
                 VStack(spacing: 10) {
@@ -197,7 +241,7 @@ struct OnboardingView: View {
                         assessing = nil
                         finishLanguage(language, band: pickedLevel)
                     }
-                    .buttonStyle(.lfwCTA)
+                    .buttonStyle(.themedCTA(palette: palette))
                     Button("Back to swiping") {
                         assessing = nil   // the deck underneath kept its progress
                     }
@@ -206,7 +250,7 @@ struct OnboardingView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
     }
 
     /// The shared selectable row card (title + optional subtitle + trailing
