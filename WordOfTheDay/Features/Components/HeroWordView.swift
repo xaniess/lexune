@@ -11,6 +11,7 @@ struct HeroWordView: View {
     let color: Color
     var size: CGFloat = 56
     var animateOnAppear: Bool = true
+    var wraps: Bool = false
 
     @State private var weightAxis: CGFloat = 280
 
@@ -40,8 +41,9 @@ struct HeroWordView: View {
             }
         }
         .foregroundStyle(color)
-        .lineLimit(1)
-        .minimumScaleFactor(0.4)
+        .lineLimit(wraps ? nil : 1)
+        .minimumScaleFactor(wraps ? 0.75 : 0.4)
+        .multilineTextAlignment(wraps ? .center : .leading)
         .accessibilityAddTraits(.isHeader)
     }
 }
