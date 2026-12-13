@@ -24,6 +24,7 @@ struct ThemedScreen<Content: View>: View {
 struct ThemedCTAButtonStyle: ButtonStyle {
     let palette: LFWPaletteColors
     var filled: Bool = true
+    var accentFilled: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
@@ -34,10 +35,10 @@ struct ThemedCTAButtonStyle: ButtonStyle {
             .padding(.vertical, 14)
             .background(
                 Capsule()
-                    .fill(filled ? palette.accent : Color.clear)
+                    .fill(filled ? (accentFilled ? palette.accent : palette.primaryText) : Color.clear)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: LFWRadius.card, style: .continuous)
+                Capsule()
                     .strokeBorder(
                         filled ? Color.clear : palette.primaryText.opacity(0.22),
                         lineWidth: 1
@@ -50,8 +51,8 @@ struct ThemedCTAButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == ThemedCTAButtonStyle {
-    static func themedCTA(palette: LFWPaletteColors, filled: Bool = true) -> ThemedCTAButtonStyle {
-        ThemedCTAButtonStyle(palette: palette, filled: filled)
+    static func themedCTA(palette: LFWPaletteColors, filled: Bool = true, accentFilled: Bool = false) -> ThemedCTAButtonStyle {
+        ThemedCTAButtonStyle(palette: palette, filled: filled, accentFilled: accentFilled)
     }
 }
 
