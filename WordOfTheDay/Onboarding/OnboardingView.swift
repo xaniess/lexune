@@ -101,7 +101,7 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } footer: {
             Button(cta, action: action)
-                .buttonStyle(.themedCTA(palette: palette))
+                .buttonStyle(.themedCTA(palette: palette, accentFilled: model.theme.palette.isLexuneEditorial))
         }
     }
 
@@ -167,7 +167,7 @@ struct OnboardingView: View {
             }
         } footer: {
             Button("Continue") { startLevelFlow() }
-                .buttonStyle(.themedCTA(palette: palette))
+                .buttonStyle(.themedCTA(palette: palette, accentFilled: model.theme.palette.isLexuneEditorial))
                 .disabled(selected.isEmpty)
                 .opacity(selected.isEmpty ? 0.5 : 1)
         }
@@ -241,7 +241,7 @@ struct OnboardingView: View {
                         assessing = nil
                         finishLanguage(language, band: pickedLevel)
                     }
-                    .buttonStyle(.themedCTA(palette: palette))
+                    .buttonStyle(.themedCTA(palette: palette, accentFilled: model.theme.palette.isLexuneEditorial))
                     Button("Back to swiping") {
                         assessing = nil   // the deck underneath kept its progress
                     }
