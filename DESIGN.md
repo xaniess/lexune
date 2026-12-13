@@ -48,3 +48,37 @@ Use Xcode 26 or newer with an iOS 26 SDK. Keep iOS 17 minimum deployment target.
 - Apple: https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views
 - Runner inventory: https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md
 - Shared lūtera Design Lab revision 4 principles, as discussed in the project; product-specific palette above supersedes the shared reference colors.
+
+
+### Revision 3 implementation batch (2026-12-13)
+
+The `feat/crimson-editorial` branch builds on the green source baseline
+`9441186` and its documentation commit. Main remains unchanged pending
+preflight. New installs with no stored theme receive Newsreader + Lexūne
+Paper (white, #8A0001 accent, #181312 ink); an explicit Settings preset
+applies the same choice for existing installs without silently overwriting
+their saved appearance. Lexūne Crimson is an optional inverse palette,
+also selectable per widget. The original family defaults and palette
+serialization remain compatible.
+
+Discover now has centered vocabulary, a small wordmark, glass pronunciation
+and bookmark buttons, neutral assessment choices, a larger editorial
+definition, and a scroll fallback for compact or accessibility layouts.
+Inter is used for selected interface roles. Onboarding uses an independent
+theme-aware scaffold; the calibration and language flow are retained.
+Explore and dictionary details use the selected editorial typeface; book
+covers use Newsreader and simple layered page-edge details. Widgets share
+the new palettes and use restrained, flat reading surfaces for the editorial
+themes, with the existing timeline, interactive intent and links unchanged.
+Practice and Settings inherit the theme; the review close action uses glass.
+
+The manual preflight on this branch runs the Python and Swift unit suites
+then an editorial screenshot smoke test (Discover, Practice, Explore,
+Explore results, Settings). Exported simulator attachments are retained as
+the lexune-visual-review artifact. This is a review aid, not proof of
+accessibility, animation fidelity, or physical widget/notification behavior.
+
+No IPA has been built. The new Swift changes and screenshot workflow have
+not yet run on Xcode. Device layout, contrast, real Liquid Glass and motion
+still require inspection. Full physical Book Flip, app icon, persistent
+reading position, semantic retrieval, and unified discovery remain open.
