@@ -80,7 +80,7 @@ jobs:
                      if d.get("isAvailable") and d["name"].startswith("iPhone")]
           if not iphones:
               raise SystemExit("No iPhone simulator available on this runner")
-          for preferred in ("iPhone 15", "iPhone 16", "iPhone 17"):
+          for preferred in ("iPhone 17", "iPhone 16", "iPhone 15"):
               for d in iphones:
                   if d["name"] == preferred:
                       print(f"platform=iOS Simulator,id={d['udid']}")
@@ -88,6 +88,7 @@ jobs:
           print(f"platform=iOS Simulator,id={iphones[0]['udid']}")
           PY
           )
+          echo "LEXUNE_SIM_DEST=$DEST" >> "$GITHUB_ENV"
           # Retry flaky tests (e.g. the simulator's intermittent "Failed to
           # terminate" on app relaunch) instead of failing the whole run. A
           # genuinely broken test still fails after all iterations.
@@ -98,3 +99,31 @@ jobs:
             -retry-tests-on-failure \
             -test-iterations 3 \
             CODE_SIGNING_ALLOWED=NO
+
+
+      - name: Capture editorial simulator screens
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -scheme WordOfTheDay \
+            -destination "$LEXUNE_SIM_DEST" \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_editorialScreenshots \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/lexune-visual.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export visual review attachments
+        if: always()
+        run: |
+          if [[ -d "$RUNNER_TEMP/lexune-visual.xcresult" ]]; then
+            xcrun xcresulttool export attachments \
+              --path "$RUNNER_TEMP/lexune-visual.xcresult" \
+              --output-path "$RUNNER_TEMP/lexune-visual"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lexune-visual-review
+          path: ${{ runner.temp }}/lexune-visual
+          if-no-files-found: warn
+          retention-days: 7
