@@ -96,8 +96,8 @@ final class SharedStoreTests: XCTestCase {
         XCTAssertEqual(store.difficultyMarks, [1: true, 2: false, 3: true])
     }
 
-    func test_theme_defaultsToFamilyDefault() {
-        XCTAssertEqual(Fixtures.volatileStore().theme, LFWThemeConfig.default)
+    func test_theme_defaultsToLexuneDefault() {
+        XCTAssertEqual(Fixtures.volatileStore().theme, LFWThemeConfig.lexuneDefault)
     }
 
     func test_theme_roundTrips() {
@@ -163,7 +163,7 @@ final class SharedStoreTests: XCTestCase {
 
     func test_newPalettes_roundTripThroughTheme() {
         let store = Fixtures.volatileStore()
-        for palette in [LFWPalette.forest, .dawn, .grape] {
+        for palette in [LFWPalette.forest, .dawn, .grape, .lexunePaper, .lexuneCrimson] {
             store.theme = LFWThemeConfig(typeface: .inter, palette: palette)
             XCTAssertEqual(store.theme.palette, palette)
         }
