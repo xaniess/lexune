@@ -238,3 +238,28 @@ and reduced transparency use ordinary controls. Xcode 26 selection and
 production font fetching are added to CI. Full crimson styling, the complete
 Book Flip interaction, semantic model evaluation, and iOS validation remain
 outstanding. No IPA or preflight run has been initiated in this batch.
+
+
+## Revision 6: verified native baseline (2026-12-09)
+
+GitHub Actions preflight #1 succeeded for source commit
+`9441186f6cdcc82059bf0e8e4dca6dc3516678e6`:
+https://github.com/xaniess/lexune/actions/runs/48258595299
+
+- Linux: 13 Python tests passed; the full dictionary build reproduced 16,615
+  English headwords, including 15,000 candidate entries with 40,050 candidate
+  senses and zero skipped imports. 1,532 seed entries have measured frequency;
+  83 remain unknown. The curated discovery pool is unchanged.
+- macOS: Xcode 26.3, font fetch, App Group check/project generation,
+  simulator build-for-testing, and 213 Swift unit tests passed (zero failures).
+  Confirmed tests include neutral browsing, Explore ranking, volume validation,
+  bundled dictionary lookup and notification planning.
+- This verifies compilation and the exercised unit behavior, not native visual
+  fidelity, live notification delivery, widget signing/refresh, or IPA packaging.
+  The benchmark harness helpers passed but the actual MiniLM experiment did not
+  run. Semantic retrieval, full crimson styling, physical Book Flip refinement,
+  expanded discovery eligibility and global uniqueness remain open.
+
+Use this source revision as the green comparison baseline for the next
+implementation batch. Prioritize a coherent white/crimson visual pass and
+simulator visual inspection; keep the existing test gate before packaging.
