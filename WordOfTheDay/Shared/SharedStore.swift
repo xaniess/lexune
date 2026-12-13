@@ -148,7 +148,7 @@ final class SharedStore {
         get {
             guard let data = defaults.data(forKey: Key.theme),
                   let config = try? JSONDecoder().decode(LFWThemeConfig.self, from: data)
-            else { return .default }
+            else { return .lexuneDefault }
             return config
         }
         set {
