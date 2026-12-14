@@ -119,7 +119,7 @@ struct TodayView: View {
                     .accessibilityLabel("lexūne")
                 Spacer(minLength: 8)
                 speakButton(word)
-                starButton(word)
+                CollectionActions(word: .init(id: word.id, headword: word.word))
             }
             if fill { Spacer(minLength: 12) }
             VStack(spacing: 12) {
@@ -213,19 +213,6 @@ struct TodayView: View {
         .accessibilityLabel(speaking ? "Stop pronunciation" : "Pronounce \(word.word)")
     }
 
-    private func starButton(_ word: Word) -> some View {
-        Button {
-            model.toggleStar(word.id)
-        } label: {
-            Image(systemName: model.isStarred(word.id) ? "bookmark.fill" : "bookmark")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(model.isStarred(word.id) ? palette.accent : palette.secondaryText)
-                .frame(minWidth: 44, minHeight: 44)
-        }
-        .modifier(LexuneGlassButton())
-        .accessibilityLabel(model.isStarred(word.id) ? "Remove from practice list" : "Save to practice list")
-    }
-
     private func knowControls(_ word: Word, advances: Bool) -> some View {
         // In the daily / "keep going" flow, assessing advances to a fresh word from
         // your band, so a word you already know is never a dead end. The recorded
@@ -287,7 +274,7 @@ struct TodayView: View {
         }
         switch mark {
         case .some(true):  return "Marked as known. We'll adjust your level."
-        case .some(false): return "New one for you. Saved to Practice."
+        case .some(false): return "New one for you. Saved to your collections."
         case .none:
             return advances
                 ? "Browse freely, or tell lexūne what you already know."
