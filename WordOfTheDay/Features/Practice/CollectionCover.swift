@@ -24,10 +24,10 @@ struct CollectionCover: View {
                 .fill(binding)
                 .padding(.trailing, 3)
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(.black.opacity(0.18)).frame(width: 5)
+                    Rectangle().fill(Color.black.opacity(0.18)).frame(width: 5)
                 }
             RoundedRectangle(cornerRadius: 1)
-                .strokeBorder(.white.opacity(0.48), lineWidth: 0.5)
+                .strokeBorder(Color.white.opacity(0.48), lineWidth: 0.5)
                 .padding(.leading, 9).padding(.trailing, 8).padding(.vertical, 7)
             VStack(spacing: 3) {
                 Rectangle().frame(width: 14, height: 1)
