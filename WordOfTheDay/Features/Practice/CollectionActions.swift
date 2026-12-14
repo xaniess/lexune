@@ -53,6 +53,7 @@ struct CollectionFilingSheet: View {
     @Environment(\.dismiss) private var dismiss
     let word: CollectedWord
     @State private var name = ""
+    @FocusState private var editingName: Bool
     @State private var invalidName = false
     @State private var confirmRemoval = false
 
@@ -72,11 +73,11 @@ struct CollectionFilingSheet: View {
                         ))
                     }
                     TextField("New collection", text: $name)
+                        .focused($editingName)
+                        .submitLabel(.done)
+                        .onSubmit(createAndAdd)
                     Button("Create and add", systemImage: "plus") {
-                        if let id = model.createCollection(name) {
-                            model.setCollection(id, word: word, included: true)
-                            name = ""
-                        } else { invalidName = true }
+                        createAndAdd()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -106,5 +107,14 @@ struct CollectionFilingSheet: View {
             }
         }
         .tint(model.theme.colors.accent)
+    }
+
+    private func createAndAdd() {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        if let id = model.createCollection(name) {
+            model.setCollection(id, word: word, included: true)
+            name = ""
+            editingName = false
+        } else { invalidName = true }
     }
 }
