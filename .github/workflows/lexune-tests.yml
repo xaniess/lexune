@@ -108,6 +108,7 @@ jobs:
             -scheme WordOfTheDay \
             -destination "$LEXUNE_SIM_DEST" \
             -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_editorialScreenshots \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_heartAndCollectionFiling \
             -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/lexune-visual.xcresult" \
             CODE_SIGNING_ALLOWED=NO
