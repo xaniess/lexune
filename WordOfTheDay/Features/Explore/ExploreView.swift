@@ -230,6 +230,7 @@ private struct ExploreResultsView: View {
                                 Text(match.headword).font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46))
                                 Text(match.definition).font(LFWTypography.font(.definition, typeface: model.theme.typeface, size: 24))
                                 Text(match.source).font(.caption).foregroundStyle(.secondary)
+                                CollectionActions(word: .init(id: Int(match.entryID), headword: match.headword))
                                 NavigationLink("All meanings", value: entry(match))
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(28)
                         }.tag(index)
