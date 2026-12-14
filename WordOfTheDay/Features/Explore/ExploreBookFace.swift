@@ -10,7 +10,9 @@ struct ExploreBookFace: View {
 
     private let crimson = Color(red: 138/255.0, green: 0, blue: 1/255.0)
     private let paper = Color(red: 0.98, green: 0.96, blue: 0.93)
-    private let height: CGFloat = 205
+    private let height: CGFloat = 224
+    private let coverWidth: CGFloat = 154
+    private let spineWidth: CGFloat = 46
 
     private var binding: Color {
         switch volume.id {
@@ -24,25 +26,43 @@ struct ExploreBookFace: View {
     var body: some View {
         ZStack {
             cover
-                .frame(width: 145, height: height)
+                .frame(width: coverWidth, height: height)
                 .rotation3DEffect(.degrees(active || reduceMotion ? 0 : -90),
                                   axis: (x: 0, y: 1, z: 0), perspective: 0.55)
                 .opacity(active ? 1 : 0)
             spine
-                .frame(width: 44, height: height)
+                .frame(width: spineWidth, height: height)
                 .rotation3DEffect(.degrees(active && !reduceMotion ? 90 : 0),
                                   axis: (x: 0, y: 1, z: 0), perspective: 0.55)
                 .opacity(active ? 0 : 1)
         }
-        .frame(width: active ? 145 : 44, height: height)
+        .frame(width: active ? coverWidth : spineWidth, height: height)
         .clipped()
         .contentShape(Rectangle())
         .accessibilityHidden(true)
+        .shadow(color: .black.opacity(active ? 0.17 : 0.10), radius: active ? 4 : 1, x: 1, y: 3)
     }
 
     private var cover: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 3).fill(paper)
+            // A back board and the exposed fore-edge sit behind the front cover.
+            RoundedRectangle(cornerRadius: 3)
+                .fill(binding)
+                .padding(.leading, 5)
+                .offset(x: 3, y: 2)
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color(red: 0.89, green: 0.85, blue: 0.79))
+                .padding(.leading, 7).padding(.vertical, 3)
+                .offset(x: 2)
+            RoundedRectangle(cornerRadius: 3)
+                .fill(paper)
+                .padding(.trailing, 4)
+                .overlay {
+                    LinearGradient(colors: [.black.opacity(0.13), .clear, .white.opacity(0.28), .clear],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .clipShape(RoundedRectangle(cornerRadius: 3))
+                        .padding(.trailing, 4)
+                }
             RoundedRectangle(cornerRadius: 3)
                 .strokeBorder(binding.opacity(0.65), lineWidth: 0.8)
                 .padding(.leading, 13).padding(6)
@@ -52,7 +72,7 @@ struct ExploreBookFace: View {
                     .tracking(2)
                 Spacer(minLength: 4)
                 Text(volume.title)
-                    .font(LFWTypography.font(.uiTitle, typeface: .newsreader, size: 22))
+                    .font(LFWTypography.font(.uiTitle, typeface: .newsreader, size: 23, weight: 400))
                     .multilineTextAlignment(.center)
                     .lineLimit(4)
                     .minimumScaleFactor(0.65)
@@ -67,7 +87,9 @@ struct ExploreBookFace: View {
             .padding(.leading, 10).padding(14)
         }
         .overlay(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 1).fill(binding).frame(width: 9)
+            RoundedRectangle(cornerRadius: 1)
+                .fill(LinearGradient(colors: [binding, .black.opacity(0.24), binding], startPoint: .leading, endPoint: .trailing))
+                .frame(width: 10)
         }
         .overlay(alignment: .trailing) {
             HStack(spacing: 1) {
@@ -80,7 +102,13 @@ struct ExploreBookFace: View {
 
     private var spine: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 3).fill(binding)
+            RoundedRectangle(cornerRadius: 3)
+                .fill(binding)
+                .overlay {
+                    LinearGradient(colors: [.black.opacity(0.27), .clear, .white.opacity(0.12), .black.opacity(0.19)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .clipShape(RoundedRectangle(cornerRadius: 3))
+                }
             RoundedRectangle(cornerRadius: 3)
                 .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.8)
                 .padding(4)
@@ -92,7 +120,7 @@ struct ExploreBookFace: View {
             Text(volume.title)
                 .font(LFWTypography.font(.uiBody, typeface: .newsreader, size: 13))
                 .lineLimit(1)
-                .frame(width: 168)
+                .frame(width: 181)
                 .rotationEffect(.degrees(-90))
                 .foregroundStyle(.white)
         }
