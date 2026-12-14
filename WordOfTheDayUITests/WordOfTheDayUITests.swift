@@ -122,14 +122,16 @@ final class WordOfTheDayUITests: XCTestCase {
         app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
         app.launch()
 
-        let star = app.buttons["Save to practice list"]
+        let star = app.buttons["Bookmark word"]
         XCTAssertTrue(star.waitForExistence(timeout: 5))
         star.tap()
-        XCTAssertTrue(app.buttons["Remove from practice list"].waitForExistence(timeout: 3))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Manage bookmark"].waitForExistence(timeout: 3))
 
-        app.tabBars.buttons["Practice"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 3))
-        // At least one starred row should exist (exact word varies by install salt).
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 3))
+        app.staticTexts["All saved"].tap()
+        XCTAssertTrue(app.navigationBars["All saved"].waitForExistence(timeout: 5))
         XCTAssertGreaterThan(app.cells.count, 0)
     }
 
@@ -138,11 +140,12 @@ final class WordOfTheDayUITests: XCTestCase {
         app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["Save to practice list"].waitForExistence(timeout: 5))
-        app.buttons["Save to practice list"].tap()
+        XCTAssertTrue(app.buttons["Bookmark word"].waitForExistence(timeout: 5))
+        app.buttons["Bookmark word"].tap()
+        app.buttons["Done"].tap()
 
-        app.tabBars.buttons["Practice"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 3))
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 3))
 
         let study = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Study'")).firstMatch
         XCTAssertTrue(study.waitForExistence(timeout: 5))
@@ -156,7 +159,7 @@ final class WordOfTheDayUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["All caught up"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 3))
     }
 
     func test_settings_preservesUpstreamAttribution() throws {
@@ -171,6 +174,28 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Privacy policy"].exists)
     }
 
+    func test_heartAndCollectionFiling() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launch()
+        let heart = app.buttons["Favorite word"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 5))
+        heart.tap()
+        XCTAssertTrue(app.buttons["Remove favorite"].exists)
+        XCTAssertTrue(app.buttons["Bookmark word"].exists)
+        app.buttons["Bookmark word"].tap()
+        let field = app.textFields["New collection"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Poetic words")
+        app.buttons["Create and add"].tap()
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.staticTexts["Poetic words"].waitForExistence(timeout: 5))
+        app.staticTexts["Poetic words"].tap()
+        XCTAssertTrue(app.navigationBars["Poetic words"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Remove favorite"].exists)
+    }
+
     func test_editorialScreenshots() throws {
         app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
         app.launch()
@@ -179,12 +204,13 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["WORD OF THE DAY"].waitForExistence(timeout: 5))
         capture("01-discover")
 
-        let save = app.buttons["Save to practice list"]
+        let save = app.buttons["Bookmark word"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.tap()
-        app.tabBars.buttons["Practice"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 5))
-        capture("02-practice")
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 5))
+        capture("02-collections")
 
         app.tabBars.buttons["Explore"].tap()
         XCTAssertTrue(app.staticTexts["The library"].waitForExistence(timeout: 5))
