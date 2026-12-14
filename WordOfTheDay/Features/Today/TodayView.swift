@@ -114,23 +114,27 @@ struct TodayView: View {
         VStack(spacing: 16) {
             HStack(spacing: 8) {
                 Text("lexūne")
-                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 27))
+                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 27, weight: 400))
                     .foregroundStyle(palette.accent)
                     .accessibilityLabel("lexūne")
                 Spacer(minLength: 8)
-                speakButton(word)
-                CollectionActions(word: .init(id: word.id, headword: word.word))
+                HStack(spacing: 0) {
+                    speakButton(word)
+                    CollectionActions(word: .init(id: word.id, headword: word.word), embedded: true)
+                }
+                .modifier(LexuneActionCluster())
             }
             if fill { Spacer(minLength: 12) }
             VStack(spacing: 12) {
                 Text(eyebrow(word))
-                    .font(LFWTypography.font(.eyebrow, typeface: uiTypeface))
+                    .font(LFWTypography.font(.eyebrow, typeface: uiTypeface, weight: 500))
                     .kerning(1.5)
                     .foregroundStyle(palette.accent)
                     .multilineTextAlignment(.center)
                 HeroWordView(word: word.word, typeface: typeface, color: palette.primaryText,
                              size: min(heroSize, 104), animateOnAppear: !reduceMotion,
-                             wraps: dynamicTypeSize.isAccessibilitySize)
+                             wraps: dynamicTypeSize.isAccessibilitySize,
+                             settledWeight: model.theme.palette.isLexuneEditorial ? 400 : 560)
                     .frame(maxWidth: .infinity)
                 if let reading = word.displayReading {
                     Text(reading)
@@ -143,7 +147,7 @@ struct TodayView: View {
                         .foregroundStyle(palette.secondaryText)
                 }
                 Text(word.partOfSpeechLabel)
-                    .font(LFWTypography.font(.partOfSpeech, typeface: typeface, size: 17))
+                    .font(LFWTypography.font(.partOfSpeech, typeface: typeface, size: 17, weight: 400))
                     .italic()
                     .foregroundStyle(palette.accent)
                 Text(word.definition)
@@ -205,11 +209,12 @@ struct TodayView: View {
             model.speak(word)
         } label: {
             Image(systemName: speaking ? "speaker.wave.2.fill" : "speaker.wave.2")
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(speaking ? palette.accent : palette.secondaryText)
                 .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
-        .modifier(LexuneGlassButton())
+        .buttonStyle(.plain)
         .accessibilityLabel(speaking ? "Stop pronunciation" : "Pronounce \(word.word)")
     }
 
