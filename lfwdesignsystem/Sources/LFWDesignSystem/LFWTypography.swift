@@ -71,7 +71,7 @@ public enum LFWTypography {
 
         // Graceful fallback: a system face of the same design. New York (serif)
         // is genuinely pretty, so the app still looks intentional sans bundle.
-        return .system(size: pt, weight: weight.map { $0 <= 350 ? Font.Weight.light : $0 <= 450 ? .regular : .medium } ?? role.fallbackWeight, design: typeface.fallbackDesign)
+        return .system(size: pt, weight: weight.map { $0 <= 350 ? Font.Weight.light : $0 <= 450 ? .regular : $0 <= 550 ? .medium : .semibold } ?? role.fallbackWeight, design: typeface.fallbackDesign)
     }
 
     /// The `wght` axis four-char tag, exposed so callers can animate the hero word.
