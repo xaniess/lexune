@@ -2,8 +2,7 @@ import SwiftUI
 import UIKit
 import LFWDesignSystem
 
-/// The starred-words practice list, with a one-tap Anki export (native CSV, no
-/// AGPL). Tapping a word focuses it on the Today tab.
+/// Personal library with an optional review queue for eligible seed bookmarks.
 struct PracticeView: View {
     @EnvironmentObject private var model: AppModel
     @State private var exportURL: ExportFile?
@@ -70,7 +69,7 @@ struct PracticeView: View {
                                     exportFailed = true
                                 }
                             } label: {
-                                Label("Export to Anki", systemImage: "square.and.arrow.up")
+                                Label("Export review words to Anki", systemImage: "square.and.arrow.up")
                             }
                             .tint(palette.accent)
                         }
