@@ -122,7 +122,7 @@ struct CollectionWordsView: View {
 
     private func headword(_ word: CollectedWord) -> some View {
         Text(word.headword)
-            .font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 24))
+            .font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 24, weight: 400))
             .foregroundStyle(model.theme.colors.primaryText)
     }
 }
