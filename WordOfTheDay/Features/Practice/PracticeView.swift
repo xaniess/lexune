@@ -90,8 +90,7 @@ struct PracticeView: View {
         }
     }
 
-    /// A quiet entry point into the study session — present only when words are due.
-    /// The saved-words list below remains the tab's primary content.
+    /// Secondary review action below the personal library, visible when words are due.
     private var studyBar: some View {
         Button { studying = true } label: {
             HStack(spacing: 10) {
