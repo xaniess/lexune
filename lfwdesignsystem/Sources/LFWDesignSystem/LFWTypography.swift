@@ -55,12 +55,12 @@ public enum LFWTextRole: Sendable {
 
 public enum LFWTypography {
     /// Resolve a `Font` for a role under a typeface, optionally overriding size.
-    public static func font(_ role: LFWTextRole, typeface: LFWTypeface, size: CGFloat? = nil) -> Font {
+    public static func font(_ role: LFWTextRole, typeface: LFWTypeface, size: CGFloat? = nil, weight: CGFloat? = nil) -> Font {
         let pt = size ?? role.size
         let family = typeface.family
 
         if LFWVariableFont.isRegistered(family) {
-            var axes: [Int: CGFloat] = [LFWVariableFont.weight: role.weightAxis]
+            var axes: [Int: CGFloat] = [LFWVariableFont.weight: weight ?? role.weightAxis]
             if typeface.hasOpticalSize {
                 // Tie optical size to point size so big text gets display contrast
                 // and small text stays readable.
@@ -71,7 +71,7 @@ public enum LFWTypography {
 
         // Graceful fallback: a system face of the same design. New York (serif)
         // is genuinely pretty, so the app still looks intentional sans bundle.
-        return .system(size: pt, weight: role.fallbackWeight, design: typeface.fallbackDesign)
+        return .system(size: pt, weight: weight.map { $0 <= 350 ? Font.Weight.light : $0 <= 450 ? .regular : .medium } ?? role.fallbackWeight, design: typeface.fallbackDesign)
     }
 
     /// The `wght` axis four-char tag, exposed so callers can animate the hero word.
