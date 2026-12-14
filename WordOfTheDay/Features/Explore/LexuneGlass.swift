@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Native interaction material on iOS 26; deliberately ordinary controls on older OSes.
 struct LexuneGlassButton: ViewModifier {
