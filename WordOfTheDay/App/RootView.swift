@@ -26,7 +26,7 @@ struct RootView: View {
                         .tabItem { Label("Explore", systemImage: "book") }
                         .tag(AppModel.Tab.lexicon)
                     PracticeView()
-                        .tabItem { Label("Practice", systemImage: "star.fill") }
+                        .tabItem { Label("Collections", systemImage: "bookmark") }
                         .tag(AppModel.Tab.practice)
                     SettingsView()
                         .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
