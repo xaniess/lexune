@@ -5,18 +5,32 @@ import SwiftUI
 struct CollectionActions: View {
     @EnvironmentObject private var model: AppModel
     let word: CollectedWord
+    var embedded = false
     @State private var filing = false
 
     var body: some View {
-        HStack(spacing: 4) {
+        Group {
+            if embedded { buttons } else { buttons.modifier(LexuneActionCluster()) }
+        }
+        .sheet(isPresented: $filing) {
+            CollectionFilingSheet(word: word)
+                .environmentObject(model)
+                .presentationDetents([.medium, .large])
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 0) {
             Button {
                 model.toggleFavorite(word)
             } label: {
                 Image(systemName: model.isFavorite(word.id) ? "heart.fill" : "heart")
                     .foregroundStyle(model.isFavorite(word.id) ? model.theme.colors.accent : model.theme.colors.secondaryText)
+                    .font(.system(size: 19, weight: .regular))
                     .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .modifier(LexuneGlassButton())
+            .buttonStyle(.plain)
             .accessibilityLabel(model.isFavorite(word.id) ? "Remove favorite" : "Favorite word")
             Button {
                 model.bookmark(word)
@@ -24,15 +38,12 @@ struct CollectionActions: View {
             } label: {
                 Image(systemName: model.isBookmarked(word.id) ? "bookmark.fill" : "bookmark")
                     .foregroundStyle(model.isBookmarked(word.id) ? model.theme.colors.accent : model.theme.colors.secondaryText)
+                    .font(.system(size: 19, weight: .regular))
                     .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .modifier(LexuneGlassButton())
+            .buttonStyle(.plain)
             .accessibilityLabel(model.isBookmarked(word.id) ? "Manage bookmark" : "Bookmark word")
-        }
-        .sheet(isPresented: $filing) {
-            CollectionFilingSheet(word: word)
-                .environmentObject(model)
-                .presentationDetents([.medium, .large])
         }
     }
 }
