@@ -75,17 +75,16 @@ struct LexiconDetailView: View {
                     .font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46))
                     .minimumScaleFactor(0.55)
                     .accessibilityAddTraits(.isHeader)
-                if let word = model.service.word(id: Int(entry.id)), entry.curated {
-                    HStack {
+                HStack {
+                    if let word = model.service.word(id: Int(entry.id)), entry.curated {
                         Button { model.speak(word) } label: {
-                            Label("Pronounce", systemImage: "speaker.wave.2")
+                            Image(systemName: "speaker.wave.2").frame(minWidth: 44, minHeight: 44)
                         }
-                        Spacer()
-                        Button { model.toggleStar(word.id) } label: {
-                            Label(model.isStarred(word.id) ? "Saved" : "Save",
-                                  systemImage: model.isStarred(word.id) ? "star.fill" : "star")
-                        }
+                        .modifier(LexuneGlassButton())
+                        .accessibilityLabel("Pronounce")
                     }
+                    Spacer()
+                    CollectionActions(word: .init(id: Int(entry.id), headword: entry.headword))
                 }
                 if let error {
                     Text(error).foregroundStyle(.secondary)
