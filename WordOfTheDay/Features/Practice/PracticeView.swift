@@ -9,6 +9,10 @@ struct PracticeView: View {
     @State private var exportURL: ExportFile?
     @State private var exportFailed = false
     @State private var studying = false
+    @State private var creating = false
+    @State private var collectionName = ""
+    @State private var invalidName = false
+    @State private var pendingDelete: WordCollection?
 
     private var typeface: LFWTypeface { model.theme.typeface }
     private var palette: LFWPaletteColors { model.theme.colors }
@@ -16,22 +20,47 @@ struct PracticeView: View {
     var body: some View {
         ThemedScreen(theme: model.theme) {
             NavigationStack {
-                Group {
-                    if model.starredWords.isEmpty {
-                        empty
-                    } else {
-                        VStack(spacing: 0) {
-                            // Secondary, opt-in: only appears when something is due.
-                            if model.dueCount > 0 { studyBar }
-                            list
-                        }
-                    }
+                VStack(spacing: 0) {
+                    if model.dueCount > 0 { studyBar }
+                    library
                 }
-                .navigationTitle("Practice")
+                .navigationTitle("Collections")
+                .navigationDestination(for: CollectionRoute.self) { route in
+                    CollectionWordsView(route: route)
+                }
+                .navigationDestination(for: LexiconDatabase.Entry.self) { entry in
+                    LexiconDetailView(entry: entry)
+                }
+                .alert("New collection", isPresented: $creating) {
+                    TextField("Name", text: $collectionName)
+                    Button("Create") {
+                        if model.createCollection(collectionName) == nil { invalidName = true }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                }
+                .alert("Choose a unique collection name", isPresented: $invalidName) {
+                    Button("OK", role: .cancel) {}
+                }
+                .confirmationDialog("Delete collection?", isPresented: Binding(
+                    get: { pendingDelete != nil },
+                    set: { if !$0 { pendingDelete = nil } }
+                ), titleVisibility: .visible) {
+                    Button("Delete collection", role: .destructive) {
+                        if let id = pendingDelete?.id { model.deleteCollection(id) }
+                        pendingDelete = nil
+                    }
+                } message: {
+                    Text("Your bookmarks and favorites will be kept.")
+                }
                 // `dueCount` is time-based: cards can come due while the app stays
                 // resident, so refresh it whenever the Practice tab is shown.
                 .onAppear { model.recomputeDue() }
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { collectionName = ""; creating = true } label: {
+                            Label("New collection", systemImage: "plus")
+                        }
+                    }
                     if !model.starredWords.isEmpty {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button {
@@ -92,43 +121,47 @@ struct PracticeView: View {
         .accessibilityLabel("Study \(model.dueCount) words due for review")
     }
 
-    private var list: some View {
+    private var library: some View {
         List {
-            ForEach(model.starredWords) { word in
-                Button {
-                    model.openWord(word.id)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(word.word)
-                            .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 20))
-                            .foregroundStyle(palette.primaryText)
-                        Text([word.displayReading, word.partOfSpeechLabel, word.definition]
-                            .compactMap { $0 }.joined(separator: " · "))
-                            .font(LFWTypography.font(.uiBody, typeface: typeface, size: 14))
-                            .foregroundStyle(palette.secondaryText)
-                            .lineLimit(2)
-                    }
-                    .padding(.vertical, 4)
-                }
-                .tint(palette.primaryText)
+            Section {
+                collectionLink("All saved", symbol: "bookmark", count: model.allBookmarks.count, route: .all)
+                collectionLink("Favorites", symbol: "heart", count: model.collectionState.favorites.count, route: .favorites)
+                let filed = Set(model.collectionState.collections.flatMap(\.wordIDs))
+                collectionLink("Unsorted", symbol: "tray", count: model.allBookmarks.filter { !filed.contains($0.id) }.count, route: .unsorted)
             }
-            .onDelete { offsets in
-                let ids = offsets.map { model.starredWords[$0].id }
-                model.unstar(ids)
+            Section("Your collections") {
+                ForEach(model.collectionState.collections) { collection in
+                    let count = model.allBookmarks.filter { collection.wordIDs.contains($0.id) }.count
+                    collectionLink(collection.name, symbol: "folder", count: count, route: .custom(collection.id))
+                        .swipeActions {
+                            Button(role: .destructive) { pendingDelete = collection } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                }
+                if model.collectionState.collections.isEmpty {
+                    Text("Create a collection for words you want to keep together.")
+                        .foregroundStyle(palette.secondaryText)
+                }
+                Button("New collection", systemImage: "plus") {
+                    collectionName = ""
+                    creating = true
+                }
             }
         }
         .modifier(ThemedListChrome(palette: palette))
     }
 
-    private var empty: some View {
-        // Shared family empty state instead of a system ContentUnavailableView stub;
-        // the glyph takes the active palette's accent so it still themes.
-        LFWEmptyState(
-            symbol: "star",
-            title: "No saved words",
-            message: "Mark a word “New to me” or tap its star to save it here for practice.",
-            accent: palette.accent
-        )
+    private func collectionLink(_ title: String, symbol: String, count: Int, route: CollectionRoute) -> some View {
+        NavigationLink(value: route) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).foregroundStyle(palette.accent).frame(width: 26)
+                Text(title).font(LFWTypography.font(.uiTitle, typeface: typeface, size: 23))
+                    .foregroundStyle(palette.primaryText)
+                Spacer()
+                Text(String(count)).foregroundStyle(palette.secondaryText)
+            }.padding(.vertical, 8)
+        }
     }
 
     private func makeExport() -> ExportFile? {
