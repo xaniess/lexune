@@ -22,6 +22,40 @@ final class AppModelTests: XCTestCase {
         return (AppModel(service: service, store: store), store)
     }
 
+    func test_collectionsPreserveExistingLearningState() throws {
+        let (model, store) = makeModel()
+        let word = try XCTUnwrap(model.todaysWords.first)
+        let ref = CollectedWord(id: word.id, headword: word.word)
+        model.toggleFavorite(ref)
+        XCTAssertFalse(model.isBookmarked(word.id))
+        XCTAssertTrue(store.reviewStates.isEmpty)
+        let collection = try XCTUnwrap(model.createCollection("Writing"))
+        model.setCollection(collection, word: ref, included: true)
+        XCTAssertTrue(model.isBookmarked(word.id))
+        model.grade(word, .good)
+        let schedule = store.reviewStates
+        model.deleteCollection(collection)
+        XCTAssertTrue(model.isBookmarked(word.id))
+        XCTAssertEqual(store.reviewStates, schedule)
+        XCTAssertTrue(model.isFavorite(word.id))
+        model.removeBookmark(word.id)
+        XCTAssertTrue(model.isFavorite(word.id))
+        XCTAssertFalse(model.isBookmarked(word.id))
+    }
+
+    func test_dictionaryOnlyBookmarkDoesNotEnterReviewDeck() throws {
+        let (model, store) = makeModel()
+        let word = CollectedWord(id: 9_999_999, headword: "example")
+        let id = try XCTUnwrap(model.createCollection("Rare words"))
+        model.setCollection(id, word: word, included: true)
+        XCTAssertEqual(model.allBookmarks, [word])
+        XCTAssertTrue(store.starredIDs.isEmpty)
+        XCTAssertTrue(model.dueWords().isEmpty)
+        model.refreshFromStore()
+        XCTAssertTrue(model.isBookmarked(word.id))
+        XCTAssertEqual(model.collectionState.collections.first?.wordIDs, [word.id])
+    }
+
     func test_completeOnboarding_setsBandAndFlag_andWritesThrough() {
         let (model, store) = makeModel()
         XCTAssertFalse(model.onboardingComplete)
