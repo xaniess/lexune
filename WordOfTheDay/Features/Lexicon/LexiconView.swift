@@ -72,7 +72,7 @@ struct LexiconDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(entry.headword)
-                    .font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46))
+                    .font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46, weight: 400))
                     .minimumScaleFactor(0.55)
                     .accessibilityAddTraits(.isHeader)
                 HStack {
