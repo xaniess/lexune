@@ -111,3 +111,40 @@ previous editorial preflight at cccbddb was green (214 Swift unit tests, 13
 Python tests and visual smoke test). Main is unchanged and no IPA was packaged.
 This batch focuses on the requested collection feature; other visual audit
 items, semantic search and physical Book Flip refinement are still open.
+
+
+### Revision 5: editorial refinement (2026-12-14)
+
+Follow-up on the native screenshot audit and Collections implementation.
+The editorial Discover word settles at variable weight 400, with lighter
+wordmark, metadata, and part-of-speech. Added an optional weight override
+to the existing typography resolver; other role defaults remain unchanged.
+Pronounce, heart, and bookmark share a native regular Liquid Glass capsule
+with independent 44pt controls, and a solid system surface fallback for
+older iOS or Reduce Transparency. Heart/bookmark behavior remains independent.
+
+Category volumes open in horizontal reading mode by default; direct searches
+retain list-first results. The compact reading/list and search-preference
+controls replace the full-width slider on results. Uniqueness is still
+locally adjustable and applied explicitly for the current search. Its
+global Explore setting is available from a separate compact sheet.
+Reading pages show the matched sense, part of speech, attribution, and
+collection actions; the page gutter is visual, not a physical page curl.
+The engine remains lexical, not semantic. No new corpus or ranking behavior.
+
+Book covers and spines now have layered boards, fore-edge shading,
+binding highlights, and lighter typography. This remains a tap-selectable
+perspective animation with animated width, not yet continuous 3D Book Flip.
+Personal collection rows receive stable miniature book covers with colors
+derived from their UUID; these are not user-customizable yet. Review is
+secondary below the personal library, and the bookmark filing field supports
+keyboard submission. Existing saved words and review schedules are retained.
+
+The updated screenshot smoke test covers Discover, Collections with a custom
+volume, Explore, the reading view, Settings, bookmark filing, search
+preferences, and list view. The independent favorite/collection filing test
+also remains enabled. Native rendering, text clipping, motion, and the new
+tests need the next Xcode preflight. Last verified source is still cccbddb;
+the new work is on feat/crimson-editorial only. No IPA packaging or merge.
+App icon, physical page turn, full Book Flip interaction, semantic retrieval,
+and global discovery/notification uniqueness remain open.
