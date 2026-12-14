@@ -20,8 +20,8 @@ struct PracticeView: View {
         ThemedScreen(theme: model.theme) {
             NavigationStack {
                 VStack(spacing: 0) {
-                    if model.dueCount > 0 { studyBar }
                     library
+                    if model.dueCount > 0 { studyBar }
                 }
                 .navigationTitle("Collections")
                 .navigationDestination(for: CollectionRoute.self) { route in
@@ -96,8 +96,9 @@ struct PracticeView: View {
         Button { studying = true } label: {
             HStack(spacing: 10) {
                 Image(systemName: "rectangle.stack.fill")
-                Text("Study · \(model.dueCount) due")
-                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 17))
+                Text("Review vocabulary")
+                    .font(LFWTypography.font(.uiTitle, typeface: typeface, size: 19, weight: 400))
+                Text("\(model.dueCount) due").font(.caption).foregroundStyle(palette.secondaryText)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
@@ -107,16 +108,16 @@ struct PracticeView: View {
             .padding(.vertical, 14)
             .background(
                 RoundedRectangle(cornerRadius: LFWRadius.surface, style: .continuous)
-                    .fill(palette.accent.opacity(0.18))
+                    .fill(palette.accent.opacity(0.07))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: LFWRadius.surface, style: .continuous)
-                    .strokeBorder(palette.accent.opacity(0.40), lineWidth: 1)
+                    .strokeBorder(palette.accent.opacity(0.15), lineWidth: 1)
             )
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
-        .padding(.bottom, 2)
+        .padding(.bottom, 12)
         .accessibilityLabel("Study \(model.dueCount) words due for review")
     }
 
@@ -154,11 +155,16 @@ struct PracticeView: View {
     private func collectionLink(_ title: String, symbol: String, count: Int, route: CollectionRoute) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).foregroundStyle(palette.accent).frame(width: 26)
-                Text(title).font(LFWTypography.font(.uiTitle, typeface: typeface, size: 23))
+                if case .custom(let id) = route {
+                    CollectionCover(id: id)
+                } else {
+                    Image(systemName: symbol).font(.system(size: 21, weight: .regular))
+                        .foregroundStyle(palette.accent).frame(width: 40, height: 44)
+                }
+                Text(title).font(LFWTypography.font(.uiTitle, typeface: typeface, size: 23, weight: 400))
                     .foregroundStyle(palette.primaryText)
                 Spacer()
-                Text(String(count)).foregroundStyle(palette.secondaryText)
+                Text(String(count)).font(.subheadline.monospacedDigit()).foregroundStyle(palette.secondaryText)
             }.padding(.vertical, 8)
         }
     }
