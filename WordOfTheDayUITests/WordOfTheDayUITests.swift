@@ -186,8 +186,8 @@ final class WordOfTheDayUITests: XCTestCase {
         let field = app.textFields["New collection"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        field.typeText("Poetic words")
-        app.buttons["Create and add"].tap()
+        field.typeText("Poetic words\n")
+        XCTAssertTrue(app.switches["Poetic words"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         app.tabBars.buttons["Collections"].tap()
         XCTAssertTrue(app.staticTexts["Poetic words"].waitForExistence(timeout: 5))
@@ -207,6 +207,12 @@ final class WordOfTheDayUITests: XCTestCase {
         let save = app.buttons["Bookmark word"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.tap()
+        XCTAssertTrue(app.textFields["New collection"].waitForExistence(timeout: 5))
+        capture("06-bookmark-sheet")
+        let name = app.textFields["New collection"]
+        name.tap()
+        name.typeText("Beautiful words\n")
+        XCTAssertTrue(app.switches["Beautiful words"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         app.tabBars.buttons["Collections"].tap()
         XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 5))
@@ -221,17 +227,15 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         open.tap()
         XCTAssertTrue(app.staticTexts["Definition matches · lexical preview"].waitForExistence(timeout: 10))
-        // The label is visible during loading; wait for an actual list or the
-        // honest no-match state before capturing the retrieval surface.
-        let list = app.tables.firstMatch
-        let collection = app.collectionViews.firstMatch
-        let deadline = Date().addingTimeInterval(10)
-        while !list.exists && !collection.exists &&
-            !app.staticTexts["No matching definitions"].exists && Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        XCTAssertTrue(list.exists || collection.exists || app.staticTexts["No matching definitions"].exists)
-        capture("04-explore-results")
+        XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 15))
+        capture("04-explore-reading")
+        app.buttons["Search preferences"].tap()
+        XCTAssertTrue(app.sliders["Uniqueness"].waitForExistence(timeout: 5))
+        capture("07-search-preferences")
+        app.buttons["Cancel"].tap()
+        app.buttons["List view"].tap()
+        XCTAssertTrue(app.buttons["Reading view"].waitForExistence(timeout: 5))
+        capture("08-explore-list")
 
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
