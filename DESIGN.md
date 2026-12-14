@@ -82,3 +82,32 @@ No IPA has been built. The new Swift changes and screenshot workflow have
 not yet run on Xcode. Device layout, contrast, real Liquid Glass and motion
 still require inspection. Full physical Book Flip, app icon, persistent
 reading position, semantic retrieval, and unified discovery remain open.
+
+
+### Revision 4: personal collections (source, pending preflight)
+
+Collections replaces the user-facing Practice tab; FSRS review remains an
+optional action within Collections. Hearts and bookmarks are independent.
+Bookmarking saves immediately, then opens a native filing sheet with
+multi-collection membership, creation and explicit removal. Closing the sheet
+leaves the bookmark intact. Favorites, All saved and Unsorted are automatic
+views. Deleting a collection or removing membership does not delete a bookmark.
+Removing a bookmark globally removes its memberships and its existing review
+schedule, but retains the heart. "New to me" and widget saves retain their
+existing auto-save behavior and appear in All saved/Unsorted.
+
+Seed bookmarks retain the existing starredIDs storage and FSRS semantics.
+Dictionary-only entries can now be saved or hearted in Explore detail/reading
+views; their stable references are stored separately, and they do not enter
+FSRS or automatic discovery. All collection state remains local to the shared
+store. Dictionary-only references resolve against the current bundle by ID.
+No data migration or public release is required. Existing saved review words
+remain accessible. The current Anki export is limited to review-eligible words.
+
+Added collection state and AppModel tests and a UI filing smoke test. Updated
+the screenshot test for the new tab and bookmark sheet. Native layout, widget
+cross-process state, and compilation at the new head remain unverified. The
+previous editorial preflight at cccbddb was green (214 Swift unit tests, 13
+Python tests and visual smoke test). Main is unchanged and no IPA was packaged.
+This batch focuses on the requested collection feature; other visual audit
+items, semantic search and physical Book Flip refinement are still open.
