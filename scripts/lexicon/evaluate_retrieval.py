@@ -133,6 +133,7 @@ def main():
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--local-only", action="store_true")
+    p.add_argument("--compare-storage", action="store_true", help="Compare compact indexes against float32")
     args = p.parse_args()
     if args.batch_size < 1 or args.threads < 1:
         p.error("Positive batch size and thread count required")
@@ -162,6 +163,10 @@ def main():
     if not np.isfinite(vectors).all():
         raise ValueError("Nonfinite embeddings")
     cases, times = [], []
+    compact = {}
+    if args.compare_storage:
+        from quantized_index import encode_index, cosine_scores, storage_bytes
+        compact = {fmt: encode_index(vectors, fmt) for fmt in ("float16", "int8")}
     for case_id, (query, examples) in enumerate(EVALUATION, 1):
         targets = {e.casefold() for e in examples} & available
         lexical = best_senses(rows, lexical_scores(rows, indexed, query))
@@ -175,6 +180,19 @@ def main():
         if targets:
             for label, ranked in (("lexical", lexical), ("semantic", semantic), ("hybrid", hybrid)):
                 result[label] = metrics(rows, ranked, targets)
+        if compact:
+            result["storage"] = {}
+            original_ids = {rows[idx][0] for _, idx in hybrid[:10]}
+            for fmt, index in compact.items():
+                start = time.perf_counter()
+                ranked = fuse(rows, lexical, best_senses(rows, cosine_scores(index, query_vector)))
+                elapsed = time.perf_counter() - start
+                ids = {rows[idx][0] for _, idx in ranked[:10]}
+                result["storage"][fmt] = {
+                    "top10_overlap": len(ids & original_ids) / max(1, len(original_ids)),
+                    "retrieval_seconds_cpu": elapsed,
+                    "metrics": metrics(rows, ranked, targets) if targets else None,
+                }
         cases.append(result)
     covered = [case for case in cases if case["covered"]]
     if not covered:
@@ -194,6 +212,16 @@ def main():
         "cases": cases,
         "limitations": "Incomplete authored examples, not exhaustive relevance or precision. Uncovered cases excluded from hit metrics. CPU development timings are not iPhone timings."
     }
+    if compact:
+        summary["storage_comparison"] = {
+            fmt: {
+                "bytes": storage_bytes(index),
+                "mean_top10_overlap": round(sum(c["storage"][fmt]["top10_overlap"] for c in cases)/len(cases), 4),
+                "median_retrieval_seconds_cpu": round(float(np.median([c["storage"][fmt]["retrieval_seconds_cpu"] for c in cases])), 4),
+                "metrics": {key: round(sum(c["storage"][fmt]["metrics"][key] for c in covered)/len(covered), 4)
+                            for key in ("hit5", "hit10", "rr10", "example_recall10")},
+            } for fmt, index in compact.items()
+        }
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     args.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in summary.items() if key != "cases"}, indent=2))
