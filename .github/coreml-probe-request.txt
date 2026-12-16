@@ -1,0 +1,1 @@
+Experiment 004: convert pinned MiniLM to Core ML, validate tokenizer/pooling against reference, and run 42 pretokenized native Swift inference fixtures.
