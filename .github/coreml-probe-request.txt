@@ -1,1 +1,1 @@
-Experiment 004: convert pinned MiniLM to Core ML, validate tokenizer/pooling against reference, and run 42 pretokenized native Swift inference fixtures.
+Experiment 005: compare float16 and float32 native inference, report output diagnostics, and validate exact native WordPiece token IDs and masks on 50 fixtures.
