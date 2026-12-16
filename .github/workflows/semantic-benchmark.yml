@@ -1,0 +1,49 @@
+name: lexune semantic retrieval experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/semantic-retrieval
+    paths:
+      - '.github/semantic-benchmark-request.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [minilm, bge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate dictionary and run pure Python tests
+        run: bash scripts/lexicon/prepare_app_dictionary.sh
+      - name: Install CPU embedding runtime
+        run: |
+          .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install sentence-transformers==5.1.2 transformers==4.56.2
+      - name: Evaluate complete English sense corpus
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_XET: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: |
+          .venv/bin/python scripts/lexicon/evaluate_retrieval.py \
+            --database build/lexicon.sqlite \
+            --model "${{ matrix.model }}" \
+            --summary "build/semantic-${{ matrix.model }}.json"
+      - name: Publish aggregate evaluation only
+        uses: actions/upload-artifact@v4
+        with:
+          name: semantic-metrics-${{ matrix.model }}
+          path: build/semantic-${{ matrix.model }}.json
+          if-no-files-found: error
+          retention-days: 14
