@@ -22,6 +22,28 @@ permissions:
   contents: read
 
 jobs:
+  secret-audit:
+    name: Redacted Git history credential scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan all fetched Git refs without publishing findings
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=ghcr.io/gitleaks/gitleaks:v8.24.2
+          docker pull "$image"
+          # Never publish finding details in a public Actions log or artifact.
+          if docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" "$image" git --redact=100 --no-banner --log-opts="--all" /repo >/dev/null 2>&1; then
+            echo "Gitleaks: no findings in fetched Git history."
+          else
+            echo "::error::Credential scan failed or found potential secrets. Investigate locally; do not publish raw scan output."
+            exit 1
+          fi
   unit-tests:
     name: Swift unit tests
     runs-on: macos-15
