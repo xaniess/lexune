@@ -6,6 +6,17 @@ name: lexune iOS preflight tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/crimson-editorial
+    paths:
+      - '.github/preflight-request.txt'
+
+# Only explicit request-file changes trigger automatic preflight. Ordinary
+# incremental source edits do not consume macOS runner minutes.
+concurrency:
+  group: lexune-preflight-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
