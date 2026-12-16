@@ -1,2 +1,2 @@
-Preflight request 001
-Validate the interactive bookshelf, reading pager and generated icon from 01f5bd0, including the CI trigger configuration at 2d5d8ff.
+Preflight request 002
+Validate individual bookshelf accessibility identifiers and actual volume selection (53ae8f8), plus the existing reader and collection tests.
