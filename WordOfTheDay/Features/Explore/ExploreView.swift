@@ -33,6 +33,7 @@ struct ExploreView: View {
                         if let selected {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(selected.title).font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 28))
+                                    .accessibilityIdentifier("selected-volume-title")
                                 Text(selected.subtitle).foregroundStyle(.secondary)
                                 NavigationLink(value: ExploreRequest(title: selected.title, query: selected.query, wordLookup: false, startsReading: true)) {
                                     Label("Open volume", systemImage: "book")
