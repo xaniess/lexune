@@ -183,9 +183,10 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Remove favorite"].exists)
         XCTAssertTrue(app.buttons["Bookmark word"].exists)
         app.buttons["Bookmark word"].tap()
-        let field = app.textFields["New collection"]
+        let field = app.textFields["collection-name-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Filing sheet must survive keyboard focus")
         field.typeText("Poetic words\n")
         XCTAssertTrue(app.switches["Poetic words"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
@@ -207,11 +208,15 @@ final class WordOfTheDayUITests: XCTestCase {
         let save = app.buttons["Bookmark word"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.tap()
-        XCTAssertTrue(app.textFields["New collection"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["collection-name-field"].waitForExistence(timeout: 5))
         capture("06-bookmark-sheet")
-        let name = app.textFields["New collection"]
+        let name = app.textFields["collection-name-field"]
         name.tap()
-        name.typeText("Beautiful words\n")
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "Filing sheet must survive keyboard focus")
+        name.typeText("Beautiful words")
+        let create = app.buttons["collection-create-and-add"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        create.tap()
         XCTAssertTrue(app.switches["Beautiful words"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         app.tabBars.buttons["Collections"].tap()
