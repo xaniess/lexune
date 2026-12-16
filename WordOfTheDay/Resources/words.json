@@ -7896,6 +7896,13 @@
     "band": 5
   },
   {
+    "id": 947345690652403,
+    "word": "disquietude",
+    "pos": "n",
+    "definition": "a state of mental unease or unsettled apprehension",
+    "band": 5
+  },
+  {
     "id": 1148857386435928,
     "word": "doctrinaire",
     "pos": "adj",
@@ -7970,6 +7977,13 @@
     "word": "eldritch",
     "pos": "adj",
     "definition": "weird and sinister",
+    "band": 5
+  },
+  {
+    "id": 3667799974154987,
+    "word": "ephemerality",
+    "pos": "n",
+    "definition": "the quality of existing or enduring only briefly",
     "band": 5
   },
   {
@@ -8197,6 +8211,13 @@
     "band": 5
   },
   {
+    "id": 1052214253821922,
+    "word": "ineffability",
+    "pos": "n",
+    "definition": "the quality of being impossible to express adequately in words",
+    "band": 5
+  },
+  {
     "id": 3963564171688787,
     "word": "insouciant",
     "pos": "adj",
@@ -8236,6 +8257,13 @@
     "word": "invidious",
     "pos": "adj",
     "definition": "likely to arouse resentment or envy",
+    "band": 5
+  },
+  {
+    "id": 3936259582250932,
+    "word": "irascibility",
+    "pos": "n",
+    "definition": "a disposition to become angry or irritated readily",
     "band": 5
   },
   {
@@ -8593,6 +8621,13 @@
     "word": "peevish",
     "pos": "adj",
     "definition": "irritable and querulous",
+    "band": 5
+  },
+  {
+    "id": 2419125412722570,
+    "word": "penumbra",
+    "pos": "n",
+    "definition": "a region of partial shadow, or a surrounding area of uncertainty or influence",
     "band": 5
   },
   {
@@ -9555,6 +9590,13 @@
     "band": 6
   },
   {
+    "id": 1599400031902625,
+    "word": "apophasis",
+    "pos": "n",
+    "definition": "a rhetorical device that mentions something by professing not to mention it",
+    "band": 6
+  },
+  {
     "id": 3430433888216992,
     "word": "apophatic",
     "pos": "adj",
@@ -9580,6 +9622,13 @@
     "word": "apotropaic",
     "pos": "adj",
     "definition": "made to ward off evil",
+    "band": 6
+  },
+  {
+    "id": 2227177426120412,
+    "word": "apricity",
+    "pos": "n",
+    "definition": "the warmth of sunlight in winter",
     "band": 6
   },
   {
@@ -10388,6 +10437,13 @@
     "band": 6
   },
   {
+    "id": 168495214087738,
+    "word": "fulgurant",
+    "pos": "adj",
+    "definition": "flashing or brilliant like lightning",
+    "band": 6
+  },
+  {
     "id": 460045012277450,
     "word": "fuliginous",
     "pos": "adj",
@@ -10483,6 +10539,13 @@
     "word": "hieratic",
     "pos": "adj",
     "definition": "stiffly ceremonial and priestlike",
+    "band": 6
+  },
+  {
+    "id": 4426465070086591,
+    "word": "hiraeth",
+    "pos": "n",
+    "definition": "a deep longing for a home or homeland that is distant, lost, or beyond recovery",
     "band": 6
   },
   {
