@@ -11,23 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  lexicon:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Validate and generate offline dictionary
-        run: bash scripts/lexicon/prepare_app_dictionary.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lexune-dictionary
-          path: WordOfTheDay/LexiconResources/lexicon.sqlite
-          if-no-files-found: error
-          retention-days: 1
   unit-tests:
-    needs: lexicon
     name: Swift unit tests
     runs-on: macos-15
     timeout-minutes: 30
@@ -37,10 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: lexune-dictionary
-          path: WordOfTheDay/LexiconResources
+          python-version: '3.12'
+      # Keep the generated mixed-license database on this ephemeral runner.
+      - name: Validate and generate offline dictionary locally
+        run: bash scripts/lexicon/prepare_app_dictionary.sh
       - name: Select Xcode 26
         run: bash scripts/select_xcode26.sh
       - name: Install XcodeGen
