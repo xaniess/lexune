@@ -185,6 +185,7 @@ private struct ExploreResultsView: View {
     @State private var pageMode: Bool
     @State private var filtersOpen = false
     @State private var page = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(request: ExploreRequest, defaultUniqueness: Double) {
         self.request = request
@@ -244,9 +245,9 @@ private struct ExploreResultsView: View {
                 ContentUnavailableView("No matching definitions", systemImage: "magnifyingglass",
                                        description: Text("Try a shorter phrase or different keywords."))
             } else if pageMode {
-                TabView(selection: $page) {
-                    ForEach(Array(matches.enumerated()), id: \.element.id) { index, match in
-                        ScrollView {
+                BookReadingPager(count: matches.count, selection: $page) { index in
+                    let match = matches[index]
+                    ScrollView {
                             VStack(alignment: .leading, spacing: 18) {
                                 HStack {
                                     Text(request.title.uppercased())
@@ -267,6 +268,7 @@ private struct ExploreResultsView: View {
                                     .font(.system(.subheadline, design: .serif).italic())
                                     .foregroundStyle(model.theme.colors.accent)
                                 Text(match.definition)
+                                    .lineSpacing(5)
                                     .font(LFWTypography.font(.definition, typeface: model.theme.typeface, size: 24))
                                     .foregroundStyle(model.theme.colors.primaryText)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -283,16 +285,17 @@ private struct ExploreResultsView: View {
                                     .frame(width: 14)
                                     .accessibilityHidden(true)
                             }
-                        }.tag(index)
                     }
-                }.tabViewStyle(.page(indexDisplayMode: .never))
+                    .background(model.theme.colors.backgroundTop)
+                }
                 HStack {
-                    Button { page -= 1 } label: { Label("Previous", systemImage: "chevron.left").frame(minHeight: 44) }
+                    Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { page -= 1 } } label: { Label("Previous", systemImage: "chevron.left").frame(minHeight: 44) }
                         .disabled(page == 0)
                     Spacer()
-                    Text("\(page + 1) / \(matches.count)").font(.caption)
+                    Text("\(page + 1) / \(matches.count)").font(.caption.monospacedDigit())
+                        .accessibilityIdentifier("reading-page-count")
                     Spacer()
-                    Button { page += 1 } label: { Label("Next", systemImage: "chevron.right").frame(minHeight: 44) }
+                    Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { page += 1 } } label: { Label("Next", systemImage: "chevron.right").frame(minHeight: 44) }
                         .disabled(page >= matches.count - 1)
                 }.padding(.horizontal, 20)
             } else {
