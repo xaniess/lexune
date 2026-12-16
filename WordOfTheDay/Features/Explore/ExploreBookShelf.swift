@@ -21,6 +21,9 @@ struct ExploreBookShelf: View {
             let upper = min(lower + 1, max(0, volumes.count - 1))
             let center = widths.isEmpty ? 0 : centerOf(lower, widths: widths) +
                 (centerOf(upper, widths: widths) - centerOf(lower, widths: widths)) * (position - Double(lower))
+            let total = widths.reduce(0, +) + Double(max(0, widths.count - 1)) * 5
+            let viewport = Double(geometry.size.width)
+            let anchor = min(max(center, viewport / 2), max(viewport / 2, total - viewport / 2))
             HStack(spacing: 5) {
                 ForEach(Array(volumes.enumerated()), id: \.element.id) { index, volume in
                     let opening = BookMotion.opening(at: index, position: position)
@@ -33,14 +36,15 @@ struct ExploreBookShelf: View {
                     .accessibilityLabel(volume.title + ", " + volume.subtitle)
                     .accessibilityIdentifier("volume-" + volume.id)
                     .accessibilityAddTraits(index == selectedIndex ? .isSelected : [])
-                    .accessibilityHidden(abs(centerOf(index, widths: widths) - center) > Double(geometry.size.width) / 2)
+                    .accessibilityHidden(abs(centerOf(index, widths: widths) - anchor) > viewport / 2 + widths[index] / 2)
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
-            .offset(x: geometry.size.width / 2 - CGFloat(center))
+            .offset(x: geometry.size.width / 2 - CGFloat(anchor))
             .frame(width: geometry.size.width, height: 236, alignment: .leading)
             .clipped()
             .contentShape(Rectangle())
+            .accessibilityIdentifier("volume-shelf")
             .gesture(DragGesture(minimumDistance: 12)
                 .onChanged { value in
                     guard abs(value.translation.width) > abs(value.translation.height) else { return }
