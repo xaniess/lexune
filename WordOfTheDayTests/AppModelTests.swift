@@ -22,6 +22,21 @@ final class AppModelTests: XCTestCase {
         return (AppModel(service: service, store: store), store)
     }
 
+    func test_filingPresentationIsIndependentOfBookmarkPersistence() throws {
+        let (model, store) = makeModel()
+        let word = try XCTUnwrap(model.todaysWords.first)
+        let reference = CollectedWord(id: word.id, headword: word.word)
+        XCTAssertNil(model.filingWord)
+        model.presentCollectionFiling(for: reference)
+        XCTAssertEqual(model.filingWord, reference)
+        XCTAssertTrue(model.isBookmarked(word.id))
+        model.refreshFromStore()
+        XCTAssertEqual(model.filingWord, reference)
+        model.filingWord = nil
+        XCTAssertTrue(store.isStarred(word.id))
+        XCTAssertFalse(model.isFavorite(word.id))
+    }
+
     func test_collectionsPreserveExistingLearningState() throws {
         let (model, store) = makeModel()
         let word = try XCTUnwrap(model.todaysWords.first)
