@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - feat/crimson-editorial
+      - experiment/semantic-retrieval
     paths:
       - '.github/preflight-request.txt'
 
@@ -59,7 +60,11 @@ jobs:
           python-version: '3.12'
       # Keep the generated mixed-license database on this ephemeral runner.
       - name: Validate and generate offline dictionary locally
-        run: bash scripts/lexicon/prepare_app_dictionary.sh
+        run: |
+          bash scripts/lexicon/prepare_app_dictionary.sh
+          .venv/bin/python scripts/lexicon/check_vocabulary_coverage.py --database build/lexicon.sqlite
+          python scripts/build_corpus.py --out build/validated-english-corpus.json
+          cmp build/validated-english-corpus.json WordOfTheDay/Resources/words.json
       - name: Select Xcode 26
         run: bash scripts/select_xcode26.sh
       - name: Install XcodeGen
