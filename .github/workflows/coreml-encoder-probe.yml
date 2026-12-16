@@ -1,0 +1,50 @@
+name: lexune Core ML encoder parity
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/semantic-retrieval
+    paths:
+      - '.github/coreml-probe-request.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  encoder-parity:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated conversion environment
+        run: |
+          python -m venv .coreml-venv
+          .coreml-venv/bin/python -m pip install torch==2.7.0 coremltools==8.3.0 transformers==4.48.2 sentence-transformers==5.1.2 'numpy<2'
+      - name: Export encoder and compare reference pooling and tokens
+        run: .coreml-venv/bin/python scripts/semantic/export_coreml.py --output build/coreml-probe
+      - name: Compile Swift Core ML inference probe
+        run: swiftc scripts/semantic/probe_coreml.swift -o build/coreml-probe/probe
+      - name: Run native Swift inference parity
+        run: |
+          build/coreml-probe/probe build/coreml-probe/MiniLM.mlpackage \
+            build/coreml-probe/fixtures.json build/coreml-probe/swift-metrics.json
+      - name: Publish numeric metrics only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coreml-parity-metrics
+          path: |
+            build/coreml-probe/conversion-metrics.json
+            build/coreml-probe/swift-metrics.json
+          if-no-files-found: warn
+          retention-days: 14
