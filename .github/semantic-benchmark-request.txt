@@ -1,0 +1,1 @@
+Experiment 001: compare MiniLM and BGE small on the full development dictionary; report numerical metrics only.
