@@ -9688,5 +9688,59 @@
     "pos": "adj",
     "definition": "of or resembling a bull",
     "band": 6
+  },
+  {
+    "word": "irascibility",
+    "pos": "n",
+    "definition": "a disposition to become angry or irritated readily",
+    "band": 5
+  },
+  {
+    "word": "hiraeth",
+    "pos": "n",
+    "definition": "a deep longing for a home or homeland that is distant, lost, or beyond recovery",
+    "band": 6
+  },
+  {
+    "word": "apricity",
+    "pos": "n",
+    "definition": "the warmth of sunlight in winter",
+    "band": 6
+  },
+  {
+    "word": "ineffability",
+    "pos": "n",
+    "definition": "the quality of being impossible to express adequately in words",
+    "band": 5
+  },
+  {
+    "word": "ephemerality",
+    "pos": "n",
+    "definition": "the quality of existing or enduring only briefly",
+    "band": 5
+  },
+  {
+    "word": "apophasis",
+    "pos": "n",
+    "definition": "a rhetorical device that mentions something by professing not to mention it",
+    "band": 6
+  },
+  {
+    "word": "disquietude",
+    "pos": "n",
+    "definition": "a state of mental unease or unsettled apprehension",
+    "band": 5
+  },
+  {
+    "word": "penumbra",
+    "pos": "n",
+    "definition": "a region of partial shadow, or a surrounding area of uncertainty or influence",
+    "band": 5
+  },
+  {
+    "word": "fulgurant",
+    "pos": "adj",
+    "definition": "flashing or brilliant like lightning",
+    "band": 6
   }
 ]
