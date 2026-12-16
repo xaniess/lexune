@@ -96,3 +96,6 @@ WordOfTheDay/LexiconResources/*.sqlite
 *.jks
 *.keystore
 *.xcarchive/
+
+# Isolated semantic conversion environment
+.coreml-venv/
