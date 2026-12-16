@@ -48,3 +48,136 @@ Use Xcode 26 or newer with an iOS 26 SDK. Keep iOS 17 minimum deployment target.
 - Apple: https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views
 - Runner inventory: https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md
 - Shared lūtera Design Lab revision 4 principles, as discussed in the project; product-specific palette above supersedes the shared reference colors.
+
+
+### Revision 3 implementation batch (2026-12-13)
+
+The `feat/crimson-editorial` branch builds on the green source baseline
+`9441186` and its documentation commit. Main remains unchanged pending
+preflight. New installs with no stored theme receive Newsreader + Lexūne
+Paper (white, #8A0001 accent, #181312 ink); an explicit Settings preset
+applies the same choice for existing installs without silently overwriting
+their saved appearance. Lexūne Crimson is an optional inverse palette,
+also selectable per widget. The original family defaults and palette
+serialization remain compatible.
+
+Discover now has centered vocabulary, a small wordmark, glass pronunciation
+and bookmark buttons, neutral assessment choices, a larger editorial
+definition, and a scroll fallback for compact or accessibility layouts.
+Inter is used for selected interface roles. Onboarding uses an independent
+theme-aware scaffold; the calibration and language flow are retained.
+Explore and dictionary details use the selected editorial typeface; book
+covers use Newsreader and simple layered page-edge details. Widgets share
+the new palettes and use restrained, flat reading surfaces for the editorial
+themes, with the existing timeline, interactive intent and links unchanged.
+Practice and Settings inherit the theme; the review close action uses glass.
+
+The manual preflight on this branch runs the Python and Swift unit suites
+then an editorial screenshot smoke test (Discover, Practice, Explore,
+Explore results, Settings). Exported simulator attachments are retained as
+the lexune-visual-review artifact. This is a review aid, not proof of
+accessibility, animation fidelity, or physical widget/notification behavior.
+
+No IPA has been built. The new Swift changes and screenshot workflow have
+not yet run on Xcode. Device layout, contrast, real Liquid Glass and motion
+still require inspection. Full physical Book Flip, app icon, persistent
+reading position, semantic retrieval, and unified discovery remain open.
+
+
+### Revision 4: personal collections (source, pending preflight)
+
+Collections replaces the user-facing Practice tab; FSRS review remains an
+optional action within Collections. Hearts and bookmarks are independent.
+Bookmarking saves immediately, then opens a native filing sheet with
+multi-collection membership, creation and explicit removal. Closing the sheet
+leaves the bookmark intact. Favorites, All saved and Unsorted are automatic
+views. Deleting a collection or removing membership does not delete a bookmark.
+Removing a bookmark globally removes its memberships and its existing review
+schedule, but retains the heart. "New to me" and widget saves retain their
+existing auto-save behavior and appear in All saved/Unsorted.
+
+Seed bookmarks retain the existing starredIDs storage and FSRS semantics.
+Dictionary-only entries can now be saved or hearted in Explore detail/reading
+views; their stable references are stored separately, and they do not enter
+FSRS or automatic discovery. All collection state remains local to the shared
+store. Dictionary-only references resolve against the current bundle by ID.
+No data migration or public release is required. Existing saved review words
+remain accessible. The current Anki export is limited to review-eligible words.
+
+Added collection state and AppModel tests and a UI filing smoke test. Updated
+the screenshot test for the new tab and bookmark sheet. Native layout, widget
+cross-process state, and compilation at the new head remain unverified. The
+previous editorial preflight at cccbddb was green (214 Swift unit tests, 13
+Python tests and visual smoke test). Main is unchanged and no IPA was packaged.
+This batch focuses on the requested collection feature; other visual audit
+items, semantic search and physical Book Flip refinement are still open.
+
+
+### Revision 5: editorial refinement (2026-12-14)
+
+Follow-up on the native screenshot audit and Collections implementation.
+The editorial Discover word settles at variable weight 400, with lighter
+wordmark, metadata, and part-of-speech. Added an optional weight override
+to the existing typography resolver; other role defaults remain unchanged.
+Pronounce, heart, and bookmark share a native regular Liquid Glass capsule
+with independent 44pt controls, and a solid system surface fallback for
+older iOS or Reduce Transparency. Heart/bookmark behavior remains independent.
+
+Category volumes open in horizontal reading mode by default; direct searches
+retain list-first results. The compact reading/list and search-preference
+controls replace the full-width slider on results. Uniqueness is still
+locally adjustable and applied explicitly for the current search. Its
+global Explore setting is available from a separate compact sheet.
+Reading pages show the matched sense, part of speech, attribution, and
+collection actions; the page gutter is visual, not a physical page curl.
+The engine remains lexical, not semantic. No new corpus or ranking behavior.
+
+Book covers and spines now have layered boards, fore-edge shading,
+binding highlights, and lighter typography. This remains a tap-selectable
+perspective animation with animated width, not yet continuous 3D Book Flip.
+Personal collection rows receive stable miniature book covers with colors
+derived from their UUID; these are not user-customizable yet. Review is
+secondary below the personal library, and the bookmark filing field supports
+keyboard submission. Existing saved words and review schedules are retained.
+
+The updated screenshot smoke test covers Discover, Collections with a custom
+volume, Explore, the reading view, Settings, bookmark filing, search
+preferences, and list view. The independent favorite/collection filing test
+also remains enabled. Native rendering, text clipping, motion, and the new
+tests need the next Xcode preflight. Last verified source is still cccbddb;
+the new work is on feat/crimson-editorial only. No IPA packaging or merge.
+App icon, physical page turn, full Book Flip interaction, semantic retrieval,
+and global discovery/notification uniqueness remain open.
+
+
+### Revision 6: interactive bookshelf and reader; original app icon
+
+Verified predecessor: 4b4121f (run 49716444838): 220 Swift unit tests,
+13 Python tests, both UI tests and eight screenshots succeeded. The
+bookmark sheet lives in the stable root view to survive keyboard resizing.
+
+The shelf uses fractional selection progress driven by horizontal drag.
+Neighboring spines and covers rotate continuously and expand into their
+layout slots. Tap selection and the All volumes list remain available.
+The reader uses a rigid perspective hinge during a horizontal drag, revealing
+the adjacent page and shading the outgoing one. Previous/Next buttons
+remain available, long definitions scroll vertically, and Reduce Motion
+disables perspective motion. This is not a physically deforming page curl.
+Reading content is spaced vertically with a minimum page height.
+Widget save iconography now matches the bookmark used in the app.
+
+The app icon is an original cream open-book and macron mark on a full-bleed
+#8A0001 field. scripts/generate_app_icon.py renders opaque RGB PNGs for
+every existing asset slot using only the Python standard library. Both CI
+build paths and scripts/generate.sh invoke it before project generation.
+Raw checked-in legacy PNGs are replaced at generation time; direct XcodeGen
+without the generator still uses those legacy files. The visual review
+artifact includes the generated 1024px icon.
+
+Two BookMotion XCTest methods cover interpolation, gesture thresholds and
+boundaries. The existing screenshot UI test additionally selects neighboring
+volumes and advances/returns a reading page. Standalone Linux Swift geometry
+assertions passed; new SwiftUI rendering, touch gestures, icon generator
+execution in CI and updated UI tests remain unverified. Main is unchanged,
+no IPA generated. Semantic retrieval, wider obscure vocabulary, unified
+discovery, and physical-device verification are still outstanding.

@@ -1,0 +1,2 @@
+Preflight request 003
+Public-source cleanup: verify local-only database generation, credential scan, and previously green editorial UI after publication changes.

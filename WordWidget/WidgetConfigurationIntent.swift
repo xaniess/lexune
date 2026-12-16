@@ -34,13 +34,14 @@ struct WordWidgetConfigurationIntent: WidgetConfigurationIntent {
 // `appDefault` passthrough whose `resolved` is `nil` (→ use the Settings value).
 
 enum WidgetTypefaceOption: String, AppEnum {
-    case appDefault, fraunces, literata, inter, recursive
+    case appDefault, fraunces, literata, newsreader, inter, recursive
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Typeface")
     static var caseDisplayRepresentations: [WidgetTypefaceOption: DisplayRepresentation] = [
         .appDefault: "App Default",
         .fraunces: "Fraunces",
         .literata: "Literata",
+        .newsreader: "Newsreader",
         .inter: "Inter",
         .recursive: "Recursive",
     ]
@@ -50,6 +51,7 @@ enum WidgetTypefaceOption: String, AppEnum {
         case .appDefault: return nil
         case .fraunces:   return .fraunces
         case .literata:   return .literata
+        case .newsreader: return .newsreader
         case .inter:      return .inter
         case .recursive:  return .recursive
         }
@@ -57,11 +59,13 @@ enum WidgetTypefaceOption: String, AppEnum {
 }
 
 enum WidgetPaletteOption: String, AppEnum {
-    case appDefault, deepSea, paper, dusk, sepia, highContrast, forest, dawn, grape
+    case appDefault, lexunePaper, lexuneCrimson, deepSea, paper, dusk, sepia, highContrast, forest, dawn, grape
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Color Theme")
     static var caseDisplayRepresentations: [WidgetPaletteOption: DisplayRepresentation] = [
         .appDefault: "App Default",
+        .lexunePaper: "Lexūne Paper",
+        .lexuneCrimson: "Lexūne Crimson",
         .deepSea: "Deep Sea",
         .paper: "Paper",
         .dusk: "Dusk",
@@ -75,6 +79,8 @@ enum WidgetPaletteOption: String, AppEnum {
     var resolved: LFWPalette? {
         switch self {
         case .appDefault:   return nil
+        case .lexunePaper:  return .lexunePaper
+        case .lexuneCrimson: return .lexuneCrimson
         case .deepSea:      return .deepSea
         case .paper:        return .paper
         case .dusk:         return .dusk

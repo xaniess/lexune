@@ -1,6 +1,6 @@
 import XCTest
 
-/// End-to-end smoke tests for the onboarding gate and the three-tab shell.
+/// End-to-end smoke tests for the onboarding gate and the four-tab shell.
 /// Keeps the suite small and fast — the deterministic core is covered by unit tests.
 final class WordOfTheDayUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -43,7 +43,7 @@ final class WordOfTheDayUITests: XCTestCase {
         advanceToCalibration()
 
         // Skip the deck into the self-assessment picker, keep the default level.
-        let skip = app.buttons["Skip swiping — set my level"]
+        let skip = app.buttons["Skip swiping, set my level"]
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
         skip.tap()
 
@@ -52,7 +52,7 @@ final class WordOfTheDayUITests: XCTestCase {
         cont.tap()
 
         // Today tab should show the daily word chrome.
-        let todayTab = app.tabBars.buttons["Today"]
+        let todayTab = app.tabBars.buttons["Discover"]
         XCTAssertTrue(todayTab.waitForExistence(timeout: 5))
         XCTAssertTrue(todayTab.isSelected)
         XCTAssertTrue(app.staticTexts["WORD OF THE DAY"].waitForExistence(timeout: 5))
@@ -81,14 +81,14 @@ final class WordOfTheDayUITests: XCTestCase {
         // Each language: skip the deck and keep the default self-assessed level.
         for language in ["ENGLISH", "JAPANESE"] {
             XCTAssertTrue(app.staticTexts["DO YOU KNOW THIS \(language) WORD?"].waitForExistence(timeout: 5))
-            app.buttons["Skip swiping — set my level"].tap()
+            app.buttons["Skip swiping, set my level"].tap()
             let cont = app.buttons["Continue"]
             XCTAssertTrue(cont.waitForExistence(timeout: 5))
             cont.tap()
         }
 
         // Today shows the per-language pager, English page first…
-        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Discover"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["WORD OF THE DAY · ENGLISH"].waitForExistence(timeout: 5))
 
         // …and paging left renders the Japanese word page.
@@ -122,14 +122,16 @@ final class WordOfTheDayUITests: XCTestCase {
         app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
         app.launch()
 
-        let star = app.buttons["Save to practice list"]
+        let star = app.buttons["Bookmark word"]
         XCTAssertTrue(star.waitForExistence(timeout: 5))
         star.tap()
-        XCTAssertTrue(app.buttons["Remove from practice list"].waitForExistence(timeout: 3))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Manage bookmark"].waitForExistence(timeout: 3))
 
-        app.tabBars.buttons["Practice"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 3))
-        // At least one starred row should exist (exact word varies by install salt).
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 3))
+        app.staticTexts["All saved"].tap()
+        XCTAssertTrue(app.navigationBars["All saved"].waitForExistence(timeout: 5))
         XCTAssertGreaterThan(app.cells.count, 0)
     }
 
@@ -138,11 +140,12 @@ final class WordOfTheDayUITests: XCTestCase {
         app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["Save to practice list"].waitForExistence(timeout: 5))
-        app.buttons["Save to practice list"].tap()
+        XCTAssertTrue(app.buttons["Bookmark word"].waitForExistence(timeout: 5))
+        app.buttons["Bookmark word"].tap()
+        app.buttons["Done"].tap()
 
-        app.tabBars.buttons["Practice"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 3))
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 3))
 
         let study = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Study'")).firstMatch
         XCTAssertTrue(study.waitForExistence(timeout: 5))
@@ -156,45 +159,120 @@ final class WordOfTheDayUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["All caught up"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 3))
     }
 
-    func test_settings_aboutLinks_existAndOpenSupportSite() throws {
-        let app = XCUIApplication()
+    func test_settings_preservesUpstreamAttribution() throws {
         app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
         app.launch()
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let attribution = app.staticTexts["Upstream source & attribution"]
+        scrollToElement(attribution, in: app, maxSwipes: 20)
+        XCTAssertTrue(attribution.exists)
+        XCTAssertFalse(app.buttons["Support & feedback"].exists)
+        XCTAssertFalse(app.buttons["Privacy policy"].exists)
+    }
+
+    func test_heartAndCollectionFiling() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launch()
+        let heart = app.buttons["Favorite word"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 5))
+        heart.tap()
+        XCTAssertTrue(app.buttons["Remove favorite"].exists)
+        XCTAssertTrue(app.buttons["Bookmark word"].exists)
+        app.buttons["Bookmark word"].tap()
+        let field = app.textFields["collection-name-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Filing sheet must survive keyboard focus")
+        field.typeText("Poetic words\n")
+        XCTAssertTrue(app.switches["Poetic words"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.staticTexts["Poetic words"].waitForExistence(timeout: 5))
+        app.staticTexts["Poetic words"].tap()
+        XCTAssertTrue(app.navigationBars["Poetic words"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Remove favorite"].exists)
+    }
+
+    func test_editorialScreenshots() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launch()
+        let discover = app.tabBars.buttons["Discover"]
+        XCTAssertTrue(discover.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["WORD OF THE DAY"].waitForExistence(timeout: 5))
+        capture("01-discover")
+
+        let save = app.buttons["Bookmark word"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        XCTAssertTrue(app.textFields["collection-name-field"].waitForExistence(timeout: 5))
+        capture("06-bookmark-sheet")
+        let name = app.textFields["collection-name-field"]
+        name.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "Filing sheet must survive keyboard focus")
+        name.typeText("Beautiful words")
+        let create = app.buttons["collection-create-and-add"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        create.tap()
+        XCTAssertTrue(app.switches["Beautiful words"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Collections"].tap()
+        XCTAssertTrue(app.navigationBars["Collections"].waitForExistence(timeout: 5))
+        capture("02-collections")
+
+        app.tabBars.buttons["Explore"].tap()
+        XCTAssertTrue(app.staticTexts["The library"].waitForExistence(timeout: 5))
+        capture("03-explore")
+        let affection = app.buttons["volume-love"]
+        XCTAssertTrue(affection.waitForExistence(timeout: 5))
+        affection.tap()
+        let selectedVolume = app.staticTexts["selected-volume-title"]
+        XCTAssertTrue(selectedVolume.waitForExistence(timeout: 5))
+        let affectionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Of affection"), object: selectedVolume)
+        XCTAssertEqual(XCTWaiter.wait(for: [affectionSelected], timeout: 5), .completed)
+        let emotion = app.buttons["volume-emotion"]
+        XCTAssertTrue(emotion.waitForExistence(timeout: 5))
+        emotion.tap()
+        let emotionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "The human heart"), object: selectedVolume)
+        XCTAssertEqual(XCTWaiter.wait(for: [emotionSelected], timeout: 5), .completed)
+
+        let open = app.buttons["Open volume"]
+        scrollToElement(open, in: app, maxSwipes: 3)
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
+        XCTAssertTrue(app.staticTexts["Definition matches · lexical preview"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 15))
+        capture("04-explore-reading")
+        let count = app.staticTexts["reading-page-count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertTrue(count.label.hasPrefix("1 /"))
+        let next = app.buttons["Next"]
+        XCTAssertTrue(next.isEnabled)
+        next.tap()
+        XCTAssertTrue(count.label.hasPrefix("2 /"))
+        app.buttons["Previous"].tap()
+        XCTAssertTrue(count.label.hasPrefix("1 /"))
+        app.buttons["Search preferences"].tap()
+        XCTAssertTrue(app.sliders["Uniqueness"].waitForExistence(timeout: 5))
+        capture("07-search-preferences")
+        app.buttons["Cancel"].tap()
+        app.buttons["List view"].tap()
+        XCTAssertTrue(app.buttons["Reading view"].waitForExistence(timeout: 5))
+        capture("08-explore-list")
 
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        capture("05-settings")
+    }
 
-        let support = app.buttons["Support & feedback"]
-        let privacy = app.buttons["Privacy policy"]
-        scrollToElement(support, in: app)
-        XCTAssertTrue(support.waitForExistence(timeout: 3))
-        XCTAssertTrue(privacy.exists)
-
-        support.tap()
-
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
-        XCTAssertTrue(
-            safari.staticTexts.matching(
-                NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "lexūne", "Privacy-first")
-            ).firstMatch.waitForExistence(timeout: 15)
-        )
-
-        app.activate()
-        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 5))
-        if !app.tabBars.buttons["Settings"].isSelected {
-            app.tabBars.buttons["Settings"].tap()
-        }
-        scrollToElement(privacy, in: app)
-        privacy.tap()
-        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
-        XCTAssertTrue(
-            safari.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Privacy Policy")).firstMatch
-                .waitForExistence(timeout: 10)
-        )
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     /// Scroll a form until `element` is on screen (Settings About is below the fold).

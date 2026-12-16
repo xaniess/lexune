@@ -18,6 +18,19 @@ final class DesignSystemBridgeTests: XCTestCase {
         XCTAssertEqual(LFWThemeConfig.default.palette, .forest)
     }
 
+    func test_lexuneEditorialPresetsRoundTrip() throws {
+        XCTAssertEqual(LFWThemeConfig.lexuneDefault.typeface, .newsreader)
+        XCTAssertEqual(LFWThemeConfig.lexuneDefault.palette, .lexunePaper)
+        XCTAssertFalse(LFWPalette.lexunePaper.isDark)
+        XCTAssertTrue(LFWPalette.lexuneCrimson.isDark)
+        for palette in [LFWPalette.lexunePaper, .lexuneCrimson] {
+            let theme = LFWThemeConfig(typeface: .newsreader, palette: palette)
+            XCTAssertEqual(try JSONDecoder().decode(LFWThemeConfig.self,
+                from: JSONEncoder().encode(theme)), theme)
+            XCTAssertTrue(palette.isLexuneEditorial)
+        }
+    }
+
     func test_themeConfigCodableRoundTrip() throws {
         let theme = LFWThemeConfig(typeface: .literata, palette: .dusk, accentHueShift: -25)
         let decoded = try JSONDecoder().decode(LFWThemeConfig.self, from: JSONEncoder().encode(theme))

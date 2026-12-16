@@ -16,7 +16,7 @@ struct WordProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WordEntry {
         WordEntry(date: Date(),
                   word: service.library.corpus(for: .english).words.first,
-                  theme: .default,
+                  theme: .lexuneDefault,
                   widgetPreferences: .default,
                   isStarred: false)
     }

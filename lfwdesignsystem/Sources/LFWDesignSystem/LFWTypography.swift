@@ -55,12 +55,12 @@ public enum LFWTextRole: Sendable {
 
 public enum LFWTypography {
     /// Resolve a `Font` for a role under a typeface, optionally overriding size.
-    public static func font(_ role: LFWTextRole, typeface: LFWTypeface, size: CGFloat? = nil) -> Font {
+    public static func font(_ role: LFWTextRole, typeface: LFWTypeface, size: CGFloat? = nil, weight: CGFloat? = nil) -> Font {
         let pt = size ?? role.size
         let family = typeface.family
 
         if LFWVariableFont.isRegistered(family) {
-            var axes: [Int: CGFloat] = [LFWVariableFont.weight: role.weightAxis]
+            var axes: [Int: CGFloat] = [LFWVariableFont.weight: weight ?? role.weightAxis]
             if typeface.hasOpticalSize {
                 // Tie optical size to point size so big text gets display contrast
                 // and small text stays readable.
@@ -71,7 +71,7 @@ public enum LFWTypography {
 
         // Graceful fallback: a system face of the same design. New York (serif)
         // is genuinely pretty, so the app still looks intentional sans bundle.
-        return .system(size: pt, weight: role.fallbackWeight, design: typeface.fallbackDesign)
+        return .system(size: pt, weight: weight.map { $0 <= 350 ? Font.Weight.light : $0 <= 450 ? .regular : $0 <= 550 ? .medium : .semibold } ?? role.fallbackWeight, design: typeface.fallbackDesign)
     }
 
     /// The `wght` axis four-char tag, exposed so callers can animate the hero word.
@@ -93,6 +93,7 @@ public struct LFWThemedBackground: View {
     public let config: LFWThemeConfig
     public var animated: Bool
     @State private var drift = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(config: LFWThemeConfig, animated: Bool = true) {
         self.config = config
@@ -104,13 +105,15 @@ public struct LFWThemedBackground: View {
         ZStack {
             LinearGradient(colors: [colors.backgroundTop, colors.backgroundBottom],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
-            blob(colors.accent.opacity(0.18), size: 320, x: drift ? -120 : -160, y: drift ? -260 : -315)
-            blob(colors.backgroundBottom.opacity(0.30), size: 305, x: drift ? 150 : 115, y: drift ? 305 : 350)
-            blob(colors.accent.opacity(0.10), size: 225, x: drift ? 145 : 175, y: drift ? -210 : -160)
+            if !config.palette.isLexuneEditorial {
+                blob(colors.accent.opacity(0.18), size: 320, x: drift ? -120 : -160, y: drift ? -260 : -315)
+                blob(colors.backgroundBottom.opacity(0.30), size: 305, x: drift ? 150 : 115, y: drift ? 305 : 350)
+                blob(colors.accent.opacity(0.10), size: 225, x: drift ? 145 : 175, y: drift ? -210 : -160)
+            }
         }
         .ignoresSafeArea()
         .onAppear {
-            guard animated else { return }
+            guard animated, !reduceMotion, !config.palette.isLexuneEditorial else { return }
             withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true }
         }
     }

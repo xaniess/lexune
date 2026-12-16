@@ -24,34 +24,35 @@ struct ThemedScreen<Content: View>: View {
 struct ThemedCTAButtonStyle: ButtonStyle {
     let palette: LFWPaletteColors
     var filled: Bool = true
+    var accentFilled: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .font(.system(size: 15, weight: .medium))
             .foregroundStyle(filled ? palette.backgroundTop : palette.primaryText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(
-                RoundedRectangle(cornerRadius: LFWRadius.card, style: .continuous)
-                    .fill(filled ? palette.primaryText : palette.surface)
+                Capsule()
+                    .fill(filled ? (accentFilled ? palette.accent : palette.primaryText) : Color.clear)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: LFWRadius.card, style: .continuous)
+                Capsule()
                     .strokeBorder(
-                        filled ? Color.clear : palette.primaryText.opacity(0.35),
+                        filled ? Color.clear : palette.primaryText.opacity(0.22),
                         lineWidth: 1
                     )
             )
-            .shadow(color: filled ? .black.opacity(0.12) : .clear, radius: 8, y: 4)
             .opacity(configuration.isPressed ? 0.88 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
 extension ButtonStyle where Self == ThemedCTAButtonStyle {
-    static func themedCTA(palette: LFWPaletteColors, filled: Bool = true) -> ThemedCTAButtonStyle {
-        ThemedCTAButtonStyle(palette: palette, filled: filled)
+    static func themedCTA(palette: LFWPaletteColors, filled: Bool = true, accentFilled: Bool = false) -> ThemedCTAButtonStyle {
+        ThemedCTAButtonStyle(palette: palette, filled: filled, accentFilled: accentFilled)
     }
 }
 

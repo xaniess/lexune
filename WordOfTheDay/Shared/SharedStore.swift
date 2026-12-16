@@ -18,6 +18,7 @@ final class SharedStore {
 
     private enum Key {
         static let starred = "starredIDs"
+        static let collections = "lexune.collections.v1"
         static let band = "difficultyBand"
         static let languages = "enabledLanguages"
         static let onboarding = "onboardingComplete"
@@ -30,7 +31,19 @@ final class SharedStore {
         static let widgetRotationHours = "lexune.widgetRotationHours"
     }
 
-    // MARK: Stars (the Practice list)
+    var collectionState: CollectionState {
+        get {
+            guard let data = defaults.data(forKey: Key.collections) else { return CollectionState() }
+            return (try? JSONDecoder().decode(CollectionState.self, from: data)) ?? CollectionState()
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue) {
+                defaults.set(data, forKey: Key.collections)
+            }
+        }
+    }
+
+    // MARK: Stars (legacy bookmark storage and review deck)
 
     var starredIDs: [Int] {
         get { (defaults.array(forKey: Key.starred) as? [Int]) ?? [] }
@@ -48,6 +61,9 @@ final class SharedStore {
             ids.remove(at: idx)
             starredIDs = ids
             removeReviewStates([id])
+            var library = collectionState
+            library.removeBookmark(id)
+            collectionState = library
             return false
         } else {
             starredIDs = [id] + ids
@@ -148,7 +164,7 @@ final class SharedStore {
         get {
             guard let data = defaults.data(forKey: Key.theme),
                   let config = try? JSONDecoder().decode(LFWThemeConfig.self, from: data)
-            else { return .default }
+            else { return .lexuneDefault }
             return config
         }
         set {

@@ -91,6 +91,15 @@ struct LexiconDatabase {
               curated: sqlite3_column_int(row, 2) == 1)
     }
 
+    func entry(id: Int64) throws -> Entry? {
+        try query("""
+            SELECT id, headword, 1 FROM entries WHERE id = ? AND language = 'en'
+            UNION ALL
+            SELECT id, headword, 0 FROM candidate_entries WHERE id = ?
+            LIMIT 1
+            """, [.integer(id), .integer(id)], map: Self.entry).first
+    }
+
     /// Prefix search. Literal input, bound parameters, bounded results.
     func search(_ input: String) throws -> [Entry] {
         let term = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

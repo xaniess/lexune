@@ -18,6 +18,7 @@ struct SettingsView: View {
                     NotificationSettings()
                     widgetBackgroundSection
                     widgetLayoutSection
+                    editorialPresetSection
                     typefaceSection
                     colorSection
                     languagesSection
@@ -134,6 +135,27 @@ struct SettingsView: View {
             }
         }
         .tint(palette.accent)
+    }
+
+    private var editorialPresetSection: some View {
+        Section("Appearance") {
+            Button {
+                model.setTheme(.lexuneDefault)
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Lexūne Paper").font(LFWTypography.font(.uiTitle, typeface: .newsreader, size: 22))
+                        Text("White, crimson and editorial typography").font(.caption)
+                            .foregroundStyle(palette.secondaryText)
+                    }
+                    Spacer()
+                    if model.theme == .lexuneDefault {
+                        Image(systemName: "checkmark").foregroundStyle(palette.accent)
+                    }
+                }
+                .foregroundStyle(palette.primaryText)
+            }
+        }
     }
 
     // MARK: Typeface

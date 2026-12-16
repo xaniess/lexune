@@ -45,5 +45,6 @@ deep_merge(spec, local)
 root.joinpath("project.generated.yml").write_text(yaml.dump(spec, sort_keys=False))
 PY
 
+python3 scripts/generate_app_icon.py
 xcodegen generate --spec project.generated.yml
 rm -f project.generated.yml

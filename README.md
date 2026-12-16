@@ -1,45 +1,88 @@
+<div align="center">
+
+<img src="docs/lexune-mark.svg" alt="lexūne" width="112" />
+
 # lexūne
 
 *Find the words you never knew you needed.*
 
-A personal vocabulary companion by lūtera. Discover expressive, useful language throughout the day, without a subscription, account or cloud service.
+An offline-first vocabulary companion by **lūtera**.
 
-**Personal-use development • iOS 17+ • Offline-first**
+**SwiftUI · iOS 17+ · No account · No subscription**
 
-## Direction
+</div>
 
-lexūne is being built around a personal lexicon, not just a word of the day. The goal is to connect active browsing, home and lock screen widgets, and configurable word notifications to a single learning experience. Explore replaces the Lexicon tab in development source: category volumes, direct word lookup and a lexical phrase-search preview. Full semantic retrieval and native Liquid Glass remain planned. See [Explore](docs/EXPLORE.md) and [visual specification](DESIGN.md).
+## A library of language
 
-## What's here today
+lexūne is built for the moments when ordinary words aren't quite enough.
+Discover something new, explore a feeling, or keep a personal collection of
+language worth remembering. Your learning and saved words stay on your device.
 
-- Native SwiftUI app with an offline seed corpus, difficulty calibration and continued word exploration.
-- Home and lock screen widgets, saved words, on-device pronunciation, and FSRS review.
-- An automated macOS build workflow producing an IPA for personal signing.
-- v0.0.3 development source: configurable widget rotation, exact-word links, and opt-in local notifications (1–8 per day, configurable waking hours). iOS build and device verification pending.
-- A [lexical pipeline](scripts/lexicon/README.md) that combines seed corpora, Open English WordNet and wordfreq. Windows live import verified: 13,615 English entries, including 12,000 dictionary-only candidates.
-- v0.0.4 development source: an offline English Lexicon tab with prefix search, definitions, source labels and sense-specific related words. The database is generated in CI and bundled in the app only. iOS testing is pending.
-- Neutral discovery browsing: swipe vertically or use Previous / Next without changing difficulty or saved words; session back/forward history and a fresh-pass action. Source committed; iOS testing pending.
-- Explore development source: animated book-inspired shelf, eleven built-in categories, saved custom queries, list/reading views and a local uniqueness preference. This preview uses definition token matching, not semantic embeddings. iOS build verification pending.
-- In development: measured rare-word candidate tiers, seed frequency metadata, a separate MiniLM evaluation harness, native iOS 26 glass controls and a two-face book animation prototype. New source is not yet verified by an iOS build.
-- An independent product specification and incremental development plan in [LEXUNE.md](LEXUNE.md).
+| Discover | Explore | Collections |
+| --- | --- | --- |
+| Browse at your own pace, hear pronunciation, and calibrate your level. | Browse themed book volumes, look up words, and adjust the balance between familiar and unusual vocabulary. | Heart words independently of bookmarks, organize saved words, and optionally review them. |
 
-The initial app and learning features are inherited from upstream. Rotation, notification scheduling and the lexical pipeline are lexūne additions. Richer lexical enrichment, cross-pool semantic links, curated discovery expansion, coordinated recommendations and the complete lūtera visual identity remain development targets.
+Home and Lock Screen widgets, configurable local notifications, and on-device
+review scheduling connect vocabulary to everyday life.
 
-## Development
+## Development status
 
-Work from Windows or macOS. The XcodeGen project retains its original internal target names for now to avoid breaking working build infrastructure.
+lexūne is open-source development software, not a finished App Store release.
+The editorial branch has validated native iOS 26 glass controls, collections,
+an interactive book-inspired shelf and perspective page turning. iOS 17+
+fallbacks remain supported in source; physical-device testing is still needed.
 
-```powershell
+The reproducible development dictionary contains **16,615 English entries**
+(1,615 curated seeds and 15,000 dictionary-only candidates). The separate
+Japanese seed corpus is also retained. Current meaning search is lexical;
+true semantic retrieval is a roadmap item, not a shipped feature.
+
+[Roadmap](LEXUNE.md) · [Design](DESIGN.md) · [Explore](docs/EXPLORE.md) · [Actions](https://github.com/xaniess/lexune/actions)
+
+## Build locally
+
+On macOS with Xcode 26, XcodeGen and Python 3.12 installed:
+
+```bash
 git clone https://github.com/xaniess/lexune.git
 cd lexune
+bash scripts/lexicon/prepare_app_dictionary.sh
+bash scripts/fetch_fonts.sh
+python3 scripts/generate_app_icon.py
+xcodegen generate
+open WordOfTheDay.xcodeproj
 ```
 
-Run **lexune iOS preflight tests** to validate the unit suite without packaging an IPA. When ready for a device build, run the **lexune iOS proof of concept** workflow manually under [Actions](https://github.com/xaniess/lexune/actions). Download the IPA artifact, extract it, and sign/install through Feather with your UDIDRegistrations certificate. Preserve the widget extension and check the shared App Group after signing. The build artifact is not device-signed; a successful build is not evidence that device installation or widget synchronization works.
+For signing, use your own Apple Developer team and registered bundle / App Group
+identifiers; see `project.local.yml.example` and `scripts/generate.sh`.
+The app and widget must share the same registered App Group.
 
-No public release is planned at present.
+Public CI runs simulator tests and exports visual-review screenshots. The
+generated dictionary stays on the runner. The device workflow can validate
+compilation and packaging, but public IPA downloads are paused pending data
+licensing review. No signed device release is currently provided.
 
-## Credits
+## Roadmap
 
-lexūne uses [A New Word Every Day](https://github.com/lukefwalton/a-new-word-every-day) by Luke F. Walton as its initial native foundation (MIT). Its original English seed corpus is CC0. Other bundled resources have their own licenses; see [LICENSE](LICENSE), [NOTICE](NOTICE) and [upstream technical notes](docs/prior-art-and-licensing.md).
+- Offline semantic search for meanings, feelings and thoughts
+- More rare vocabulary with auditable provenance
+- A shared uniqueness preference across discovery surfaces
+- Physical iPhone and widget testing
+- Public release when ready
 
-We retain attribution while building an independent product. See [LEXUNE.md](LEXUNE.md) for the development principles and roadmap.
+## Credits & licensing
+
+lexūne builds on [A New Word Every Day](https://github.com/lukefwalton/a-new-word-every-day)
+by Luke F. Walton (MIT). Preserve its copyright and attribution.
+
+Application source is covered by [LICENSE](LICENSE). Vocabulary, fonts and
+other third-party resources have separate terms; see [NOTICE](NOTICE),
+[the dictionary notice](WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt)
+and [publication status](docs/PUBLICATION.md). Public source visibility is
+not a blanket license for every generated data artifact.
+
+<div align="center">
+
+*Made for the love of language.*
+
+</div>

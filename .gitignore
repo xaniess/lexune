@@ -81,3 +81,18 @@ __pycache__/
 
 # Generated offline app dictionary
 WordOfTheDay/LexiconResources/*.sqlite
+
+# Local credentials and signing assets (never commit to public history)
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.pem
+*.key
+*.jks
+*.keystore
+*.xcarchive/

@@ -6,11 +6,44 @@ name: lexune iOS preflight tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/crimson-editorial
+    paths:
+      - '.github/preflight-request.txt'
+
+# Only explicit request-file changes trigger automatic preflight. Ordinary
+# incremental source edits do not consume macOS runner minutes.
+concurrency:
+  group: lexune-preflight-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  secret-audit:
+    name: Redacted Git history credential scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan all fetched Git refs without publishing findings
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=ghcr.io/gitleaks/gitleaks:v8.24.2
+          docker pull "$image"
+          # Never publish finding details in a public Actions log or artifact.
+          if docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" "$image" git --redact=100 --no-banner --log-opts="--all" /repo >/dev/null 2>&1; then
+            echo "Gitleaks: no findings in fetched Git history."
+          else
+            echo "::error::Credential scan failed or found potential secrets. Investigate locally; do not publish raw scan output."
+            exit 1
+          fi
   unit-tests:
     name: Swift unit tests
     runs-on: macos-15
@@ -43,6 +76,7 @@ jobs:
       - name: Generate Xcode project
         run: |
           bash scripts/check_appgroup_sync.sh
+          python3 scripts/generate_app_icon.py
           xcodegen generate
 
       - name: Build for testing
@@ -66,7 +100,7 @@ jobs:
                      if d.get("isAvailable") and d["name"].startswith("iPhone")]
           if not iphones:
               raise SystemExit("No iPhone simulator available on this runner")
-          for preferred in ("iPhone 15", "iPhone 16", "iPhone 17"):
+          for preferred in ("iPhone 17", "iPhone 16", "iPhone 15"):
               for d in iphones:
                   if d["name"] == preferred:
                       print(f"platform=iOS Simulator,id={d['udid']}")
@@ -74,6 +108,7 @@ jobs:
           print(f"platform=iOS Simulator,id={iphones[0]['udid']}")
           PY
           )
+          echo "LEXUNE_SIM_DEST=$DEST" >> "$GITHUB_ENV"
           # Retry flaky tests (e.g. the simulator's intermittent "Failed to
           # terminate" on app relaunch) instead of failing the whole run. A
           # genuinely broken test still fails after all iterations.
@@ -84,3 +119,34 @@ jobs:
             -retry-tests-on-failure \
             -test-iterations 3 \
             CODE_SIGNING_ALLOWED=NO
+
+
+      - name: Capture editorial simulator screens
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -scheme WordOfTheDay \
+            -destination "$LEXUNE_SIM_DEST" \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_editorialScreenshots \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_heartAndCollectionFiling \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/lexune-visual.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export visual review attachments
+        if: always()
+        run: |
+          if [[ -d "$RUNNER_TEMP/lexune-visual.xcresult" ]]; then
+            xcrun xcresulttool export attachments \
+              --path "$RUNNER_TEMP/lexune-visual.xcresult" \
+              --output-path "$RUNNER_TEMP/lexune-visual"
+          fi
+          mkdir -p "$RUNNER_TEMP/lexune-visual"
+          cp WordOfTheDay/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png "$RUNNER_TEMP/lexune-visual/lexune-app-icon.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lexune-visual-review
+          path: ${{ runner.temp }}/lexune-visual
+          if-no-files-found: warn
+          retention-days: 7

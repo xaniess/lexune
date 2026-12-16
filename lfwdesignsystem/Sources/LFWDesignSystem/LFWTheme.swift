@@ -87,6 +87,8 @@ public enum LFWTypeface: String, Codable, CaseIterable, Identifiable, Sendable {
 /// "Deep Sea" is literally the existing onboarding gradient. Not a free color
 /// wheel — presets plus an optional accent-hue nudge.
 public enum LFWPalette: String, Codable, CaseIterable, Identifiable, Sendable {
+    case lexunePaper
+    case lexuneCrimson
     case forest   // the flagship green theme — brand primary + the default
     case deepSea  // the ukiyo-e blue theme — secondary
     case paper
@@ -100,6 +102,8 @@ public enum LFWPalette: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var displayName: String {
         switch self {
+        case .lexunePaper: return "Lexūne Paper"
+        case .lexuneCrimson: return "Lexūne Crimson"
         case .deepSea:      return "Deep Sea"
         case .paper:        return "Paper"
         case .dusk:         return "Dusk"
@@ -113,13 +117,25 @@ public enum LFWPalette: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var isDark: Bool {
         switch self {
-        case .deepSea, .dusk, .highContrast, .forest, .grape: return true
-        case .paper, .sepia, .dawn: return false
+        case .deepSea, .dusk, .highContrast, .forest, .grape, .lexuneCrimson: return true
+        case .paper, .sepia, .dawn, .lexunePaper: return false
         }
     }
 
+    public var isLexuneEditorial: Bool { self == .lexunePaper || self == .lexuneCrimson }
+
     public var colors: LFWPaletteColors {
         switch self {
+        case .lexunePaper:
+            return LFWPaletteColors(backgroundTop: Color(lfwHex: 0xFFFFFF),
+                backgroundBottom: Color(lfwHex: 0xFFFFFF), surface: Color(lfwHex: 0xF6EAEA),
+                primaryText: Color(lfwHex: 0x181312), secondaryText: Color(lfwHex: 0x6B5C59),
+                accent: Color(lfwHex: 0x8A0001))
+        case .lexuneCrimson:
+            return LFWPaletteColors(backgroundTop: Color(lfwHex: 0x8A0001),
+                backgroundBottom: Color(lfwHex: 0x8A0001), surface: Color.white.opacity(0.10),
+                primaryText: .white, secondaryText: Color(lfwHex: 0xF6DADA),
+                accent: .white)
         case .deepSea:
             return LFWPaletteColors(
                 backgroundTop: LFWColors.deepSea, backgroundBottom: LFWColors.ocean,
@@ -216,6 +232,9 @@ public struct LFWThemeConfig: Codable, Equatable, Sendable {
     /// The family default: Fraunces + Forest, no hue shift. Green leads the brand,
     /// so the default theme is green; Deep Sea (ocean) remains a selectable choice.
     public static let `default` = LFWThemeConfig()
+
+    /// Product-specific default; the original family default remains available.
+    public static let lexuneDefault = LFWThemeConfig(typeface: .newsreader, palette: .lexunePaper)
 
     private enum CodingKeys: String, CodingKey {
         case typeface, palette, accentHueShift

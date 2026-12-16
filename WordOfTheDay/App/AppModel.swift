@@ -26,6 +26,14 @@ final class AppModel: ObservableObject {
     @Published private(set) var bands: [Language: Int]
     @Published private(set) var onboardingComplete: Bool
     @Published private(set) var starredIDs: [Int]
+    @Published private(set) var collectionState = CollectionState()
+    /// Transient presentation state, intentionally independent of layout and persistence.
+    @Published var filingWord: CollectedWord?
+
+    func presentCollectionFiling(for word: CollectedWord) {
+        bookmark(word)
+        filingWord = word
+    }
     /// Per-word in-app assessments (wordID → known). Published so the Today
     /// screen can reflect an answer the instant it's recorded — a mark that
     /// doesn't move the band (and so doesn't swap the day's word) still needs
@@ -78,6 +86,7 @@ final class AppModel: ObservableObject {
         self.bands = Self.bandsSnapshot(store: store, languages: languages)
         self.onboardingComplete = store.onboardingComplete
         self.starredIDs = store.starredIDs
+        self.collectionState = store.collectionState
         self.difficultyMarks = store.difficultyMarks
         self.todaysWords = service.todaysWords(store: store)
         self.widgetPreferences = store.widgetPreferences
@@ -96,6 +105,7 @@ final class AppModel: ObservableObject {
         theme = store.theme
         onboardingComplete = store.onboardingComplete
         starredIDs = store.starredIDs
+        collectionState = store.collectionState
         difficultyMarks = store.difficultyMarks
         syncLanguageState()
         widgetPreferences = store.widgetPreferences
@@ -212,6 +222,7 @@ final class AppModel: ObservableObject {
     func toggleStar(_ id: Int) {
         store.toggleStar(id)
         starredIDs = store.starredIDs
+        collectionState = store.collectionState
         recomputeDue()
         WidgetReloader.reload()
     }
@@ -222,8 +233,65 @@ final class AppModel: ObservableObject {
         for id in ids where store.isStarred(id) { store.toggleStar(id) }
         store.removeReviewStates(ids)
         starredIDs = store.starredIDs
+        collectionState = store.collectionState
         recomputeDue()
         WidgetReloader.reload()
+    }
+
+    // MARK: Personal collections
+
+    var allBookmarks: [CollectedWord] {
+        let seed = starredWords.map { CollectedWord(id: $0.id, headword: $0.word) }
+        let ids = Set(seed.map(\.id))
+        return seed + collectionState.dictionaryBookmarks.filter { !ids.contains($0.id) }
+    }
+
+    func isFavorite(_ id: Int) -> Bool {
+        collectionState.favorites.contains { $0.id == id }
+    }
+
+    func isBookmarked(_ id: Int) -> Bool {
+        isStarred(id) || collectionState.dictionaryBookmarks.contains { $0.id == id }
+    }
+
+    private func updateCollections(_ change: (inout CollectionState) -> Void) {
+        var state = store.collectionState
+        change(&state)
+        store.collectionState = state
+        collectionState = state
+    }
+
+    func toggleFavorite(_ word: CollectedWord) {
+        updateCollections { $0.toggleFavorite(word) }
+    }
+
+    func bookmark(_ word: CollectedWord) {
+        if service.word(id: word.id) != nil {
+            if !store.isStarred(word.id) { toggleStar(word.id) }
+        } else {
+            updateCollections { $0.saveDictionaryWord(word) }
+        }
+    }
+
+    func removeBookmark(_ id: Int) {
+        if store.isStarred(id) { unstar([id]) }
+        updateCollections { $0.removeBookmark(id) }
+    }
+
+    func createCollection(_ name: String) -> UUID? {
+        var created: UUID?
+        updateCollections { created = $0.create(name) }
+        return created
+    }
+
+    func deleteCollection(_ id: UUID) {
+        updateCollections { $0.collections.removeAll { $0.id == id } }
+    }
+
+    func setCollection(_ id: UUID, word: CollectedWord, included: Bool) {
+        guard store.collectionState.collections.contains(where: { $0.id == id }) else { return }
+        if included { bookmark(word) }
+        updateCollections { $0.setMembership(wordID: word.id, collectionID: id, included: included) }
     }
 
     // MARK: Pronunciation (on-device TTS)

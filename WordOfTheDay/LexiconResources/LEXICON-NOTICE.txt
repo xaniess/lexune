@@ -1,22 +1,37 @@
-lexūne offline dictionary — personal development build
+lexūne offline dictionary — development data, not an MIT-licensed corpus
 
 Seed entries: A New Word Every Day by Luke F. Walton.
-English seed corpus CC0 1.0; Japanese entries and definitions subject to
-upstream NOTICE, including Jonathan Waller's JLPT data via open-anki-jlpt-decks.
+English seed corpus: CC0 1.0.
+Japanese vocabulary: Jonathan Waller (tanos.co.uk), via jamsinclair/open-anki-jlpt-decks;
+see the upstream NOTICE for attribution and definition provenance.
+https://creativecommons.org/publicdomain/zero/1.0/
+https://www.tanos.co.uk/jlpt/
+https://github.com/jamsinclair/open-anki-jlpt-decks
 
-Open English WordNet 2025: Open English WordNet contributors, derived from
-Princeton WordNet. CC BY 4.0. The database contains selected definitions and
-sense relationships; it is not an unmodified copy of the source.
-https://github.com/globalwordnet/english-wordnet
-https://en-word.net/downloads
+Open English WordNet 2025
+Copyright (c) 2019-present, The Open English WordNet Team.
+CC BY 4.0, with underlying Princeton WordNet material subject to the
+WordNet License. Original notices and terms:
+https://github.com/globalwordnet/english-wordnet/blob/main/LICENSE.md
+https://github.com/globalwordnet/english-wordnet/blob/main/WNDB_License.txt
+https://wordnet.princeton.edu/license-and-commercial-use
 https://creativecommons.org/licenses/by/4.0/
+The lexūne database selects entries, imports definitions, transforms
+identifiers and constructs sense-specific relationship records.
 
-wordfreq 3.1.1: Robyn Speer and the underlying data contributors.
-Code Apache 2.0; data subject to separate terms, including CC BY-SA 4.0.
-Used for candidate selection and frequency values.
-https://github.com/rspeer/wordfreq
+wordfreq 3.1.1
+Copyright Robyn Speer and the underlying data contributors.
+Code: Apache 2.0. Data: separate terms including CC BY-SA 4.0.
+The pipeline selects candidates using Zipf frequencies and stores measured
+frequency values. These fields and derived selections must not be treated
+as MIT-licensed data. Attribution and source-specific terms:
+https://github.com/rspeer/wordfreq/blob/v3.1.1/NOTICE.md
 https://github.com/rspeer/wordfreq/blob/master/NOTICE.md
 https://creativecommons.org/licenses/by-sa/4.0/
+https://doi.org/10.5281/zenodo.7199437
 
-For personal development use. Before redistribution, review the complete
-upstream notices and applicable license obligations for the derived database.
+The source repository is public; the generated database and device binaries
+are not approved for public redistribution yet. A complete review of
+upstream notices, license compatibility, attribution and share-alike
+obligations is required before distribution. This notice records provenance
+and does not replace the full upstream license texts.
