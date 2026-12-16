@@ -58,13 +58,6 @@ struct ExploreBookShelf: View {
                     select(BookMotion.target(index: selectedIndex, translation: Double(value.translation.width),
                         predicted: Double(value.predictedEndTranslation.width), count: volumes.count))
                 })
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: select(selectedIndex + 1)
-                case .decrement: select(selectedIndex - 1)
-                @unknown default: break
-                }
-            }
         }
         .frame(height: 236)
     }
