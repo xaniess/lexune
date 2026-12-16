@@ -5,7 +5,7 @@ import LFWDesignSystem
 /// native prototype, not a physically rendered 3D book.
 struct ExploreBookFace: View {
     let volume: ExploreVolume
-    let active: Bool
+    let progress: Double
     let reduceMotion: Bool
 
     private let crimson = Color(red: 138/255.0, green: 0, blue: 1/255.0)
@@ -13,6 +13,7 @@ struct ExploreBookFace: View {
     private let height: CGFloat = 224
     private let coverWidth: CGFloat = 154
     private let spineWidth: CGFloat = 46
+    private var opening: Double { reduceMotion ? (progress >= 0.5 ? 1 : 0) : progress }
 
     private var binding: Color {
         switch volume.id {
@@ -27,20 +28,20 @@ struct ExploreBookFace: View {
         ZStack {
             cover
                 .frame(width: coverWidth, height: height)
-                .rotation3DEffect(.degrees(active || reduceMotion ? 0 : -90),
+                .rotation3DEffect(.degrees(-90 * (1 - opening)),
                                   axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                .opacity(active ? 1 : 0)
+                .opacity(opening)
             spine
                 .frame(width: spineWidth, height: height)
-                .rotation3DEffect(.degrees(active && !reduceMotion ? 90 : 0),
+                .rotation3DEffect(.degrees(90 * opening),
                                   axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                .opacity(active ? 0 : 1)
+                .opacity(1 - opening)
         }
-        .frame(width: active ? coverWidth : spineWidth, height: height)
+        .frame(width: CGFloat(BookMotion.width(opening: progress)), height: height)
         .clipped()
         .contentShape(Rectangle())
         .accessibilityHidden(true)
-        .shadow(color: .black.opacity(active ? 0.17 : 0.10), radius: active ? 4 : 1, x: 1, y: 3)
+        .shadow(color: .black.opacity(0.10 + 0.07 * opening), radius: 1 + 3 * CGFloat(opening), x: 1, y: 3)
     }
 
     private var cover: some View {
