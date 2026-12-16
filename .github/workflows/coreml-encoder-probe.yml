@@ -15,6 +15,10 @@ jobs:
   encoder-parity:
     runs-on: macos-15
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        precision: [float16, float32]
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       HF_HUB_DISABLE_XET: '1'
@@ -31,10 +35,17 @@ jobs:
           python -m venv .coreml-venv
           .coreml-venv/bin/python -m pip install torch==2.7.0 coremltools==8.3.0 transformers==4.48.2 sentence-transformers==5.1.2 'numpy<2'
       - name: Export encoder and compare reference pooling and tokens
-        run: .coreml-venv/bin/python scripts/semantic/export_coreml.py --output build/coreml-probe
+        id: export
+        run: .coreml-venv/bin/python scripts/semantic/export_coreml.py --output build/coreml-probe --precision ${{ matrix.precision }}
+      - name: Validate native WordPiece tokenizer
+        run: |
+          swiftc WordOfTheDay/Features/Explore/Semantic/WordPieceTokenizer.swift scripts/semantic/probe_tokenizer.swift -o build/coreml-probe/tokenizer-probe
+          build/coreml-probe/tokenizer-probe build/coreml-probe/vocabulary.json build/coreml-probe/fixtures.json build/coreml-probe/tokenizer-metrics.json
       - name: Compile Swift Core ML inference probe
+        if: always() && steps.export.outcome == 'success'
         run: swiftc scripts/semantic/probe_coreml.swift -o build/coreml-probe/probe
       - name: Run native Swift inference parity
+        if: always() && steps.export.outcome == 'success'
         run: |
           build/coreml-probe/probe build/coreml-probe/MiniLM.mlpackage \
             build/coreml-probe/fixtures.json build/coreml-probe/swift-metrics.json
@@ -42,9 +53,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coreml-parity-metrics
+          name: coreml-parity-metrics-${{ matrix.precision }}
           path: |
             build/coreml-probe/conversion-metrics.json
             build/coreml-probe/swift-metrics.json
+            build/coreml-probe/tokenizer-metrics.json
           if-no-files-found: warn
           retention-days: 14
