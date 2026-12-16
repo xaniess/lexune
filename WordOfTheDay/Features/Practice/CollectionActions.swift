@@ -6,16 +6,10 @@ struct CollectionActions: View {
     @EnvironmentObject private var model: AppModel
     let word: CollectedWord
     var embedded = false
-    @State private var filing = false
 
     var body: some View {
         Group {
             if embedded { buttons } else { buttons.modifier(LexuneActionCluster()) }
-        }
-        .sheet(isPresented: $filing) {
-            CollectionFilingSheet(word: word)
-                .environmentObject(model)
-                .presentationDetents([.medium, .large])
         }
     }
 
@@ -33,8 +27,7 @@ struct CollectionActions: View {
             .buttonStyle(.plain)
             .accessibilityLabel(model.isFavorite(word.id) ? "Remove favorite" : "Favorite word")
             Button {
-                model.bookmark(word)
-                filing = true
+                model.presentCollectionFiling(for: word)
             } label: {
                 Image(systemName: model.isBookmarked(word.id) ? "bookmark.fill" : "bookmark")
                     .foregroundStyle(model.isBookmarked(word.id) ? model.theme.colors.accent : model.theme.colors.secondaryText)
@@ -73,12 +66,14 @@ struct CollectionFilingSheet: View {
                         ))
                     }
                     TextField("New collection", text: $name)
+                        .accessibilityIdentifier("collection-name-field")
                         .focused($editingName)
                         .submitLabel(.done)
                         .onSubmit(createAndAdd)
                     Button("Create and add", systemImage: "plus") {
                         createAndAdd()
                     }
+                    .accessibilityIdentifier("collection-create-and-add")
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 Section {
