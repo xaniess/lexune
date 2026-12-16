@@ -101,3 +101,44 @@ No quantized vectors or model assets are published. Index quantization is
 not encoder quantization; Core ML conversion and device benchmarks remain
 separate gates. The updated workflow runs MiniLM only to isolate this
 comparison; BGE remains available as a CLI comparator. Results pending.
+
+
+## Measured experiment 003
+
+[Run 49730790208](https://github.com/xaniess/lexune/actions/runs/49730790208)
+passed, including both compact-index tests. On the same corpus and 34 queries,
+float16 (34,469,376 bytes) and int8 (17,414,216 bytes including row scales)
+both matched the float32 hybrid top-ten result sets for every query. Hit@5,
+Hit@10, MRR and example recall were unchanged. Int8 reduces index storage
+by 74.74%, excluding the encoder and other metadata. The two measured CPU
+retrieval medians were 92.9 ms and 56.6 ms, respectively (not device timings).
+Use int8 as the provisional vector representation; do not assume identical
+rankings outside this evaluation.
+
+## Experiment 004: native encoder feasibility
+
+Convert the pinned MiniLM checkpoint using Apple's Core ML tools, with
+fixed 96-token input IDs and attention mask, attention-mask mean pooling,
+384-dimensional L2-normalized output, and float16 model compute. The isolated
+conversion environment pins its own torch/transformers versions for converter
+compatibility. Compare against SentenceTransformer with the same weights,
+check token IDs and masks before conversion, and validate the converted
+model in native Swift on macOS with pretokenized fixtures.
+
+The 42 fixtures include all 34 authored queries, examples of diacritics,
+non-Latin text, punctuation, whitespace, empty text and truncation.
+The native parity threshold is minimum cosine >= .9995, max absolute
+coordinate error <= .02 and max norm error <= .01. These are provisional
+engineering thresholds, not a claim of retrieval equivalence.
+The workflow publishes numeric metrics only. Model package, weights,
+tokenizer vocabulary, fixtures and dictionary stay on the ephemeral runner.
+
+Upstream model card: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+(identified as Apache 2.0; preserve complete upstream notices before
+distribution). Conversion targets iOS 17, but the native test runs on macOS
+CPU only. A native WordPiece tokenizer, iOS runtime and memory checks, compact
+index loading, and end-to-end retrieval parity still need validation.
+
+The semantic branch also requests an independent full iOS preflight to verify
+the nine new curated entries, stable generated seed output, 45-word coverage,
+and existing UI regression tests. No runtime semantic feature is enabled.
