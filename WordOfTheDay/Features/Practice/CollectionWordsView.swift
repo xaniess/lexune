@@ -8,7 +8,6 @@ enum CollectionRoute: Hashable {
 struct CollectionWordsView: View {
     @EnvironmentObject private var model: AppModel
     let route: CollectionRoute
-    @State private var filingWord: CollectedWord?
     @State private var unavailable = false
     @State private var search = ""
 
@@ -75,8 +74,7 @@ struct CollectionWordsView: View {
                     .buttonStyle(.borderless)
                     .accessibilityLabel(model.isFavorite(word.id) ? "Remove favorite" : "Favorite word")
                     Button {
-                        model.bookmark(word)
-                        filingWord = word
+                        model.presentCollectionFiling(for: word)
                     } label: {
                         Image(systemName: model.isBookmarked(word.id) ? "bookmark.fill" : "bookmark")
                             .foregroundStyle(model.isBookmarked(word.id) ? model.theme.colors.accent : model.theme.colors.secondaryText)
@@ -109,10 +107,6 @@ struct CollectionWordsView: View {
         }
         .searchable(text: $search, prompt: "Find a word")
         .navigationTitle(title)
-        .sheet(item: $filingWord) { word in
-            CollectionFilingSheet(word: word).environmentObject(model)
-                .presentationDetents([.medium, .large])
-        }
         .alert("Word unavailable in this dictionary", isPresented: $unavailable) {
             Button("OK", role: .cancel) {}
         } message: {
