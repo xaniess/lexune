@@ -4,32 +4,17 @@ on:
 permissions:
   contents: read
 jobs:
-  dictionary:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Generate offline dictionary
+      # Keep the generated mixed-license database on this ephemeral runner.
+      - name: Validate and generate offline dictionary locally
         run: bash scripts/lexicon/prepare_app_dictionary.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lexune-dictionary
-          path: WordOfTheDay/LexiconResources/lexicon.sqlite
-          if-no-files-found: error
-          retention-days: 1
-  build:
-    needs: dictionary
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: lexune-dictionary
-          path: WordOfTheDay/LexiconResources
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Select Xcode 26
@@ -63,7 +48,9 @@ jobs:
           codesign -d --entitlements :- "$WIDGET"
           codesign -d --entitlements :- "$APP"
           zip -qry lexune-0.0.4.ipa Payload
+      # Public binary distribution is paused until the data-license review.
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private == true
         with:
           name: lexune-ipa
           path: lexune-0.0.4.ipa
