@@ -46,7 +46,13 @@ EXTRA = [
     ("a sudden awareness that a stranger has an inner life", ["sonder"]),
     ("a person who cannot make decisions", ["indecisive", "vacillating", "irresolute"]),
 ]
-EVALUATION = CASES + EXTRA
+LITERARY = [
+    ("a weary indifference to spiritual duties or pursuits", ["acedia"]),
+    ("to pour forth or express something freely", ["effuse"]),
+    ("a perplexing contradiction or impasse in reasoning", ["aporia"]),
+    ("the tendency to become angry very easily", ["irascibility"]),
+]
+EVALUATION = CASES + EXTRA + LITERARY
 
 
 def rows_for(path):
