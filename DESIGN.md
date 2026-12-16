@@ -148,3 +148,36 @@ tests need the next Xcode preflight. Last verified source is still cccbddb;
 the new work is on feat/crimson-editorial only. No IPA packaging or merge.
 App icon, physical page turn, full Book Flip interaction, semantic retrieval,
 and global discovery/notification uniqueness remain open.
+
+
+### Revision 6: interactive bookshelf and reader; original app icon
+
+Verified predecessor: 4b4121f (run 49716444838): 220 Swift unit tests,
+13 Python tests, both UI tests and eight screenshots succeeded. The
+bookmark sheet lives in the stable root view to survive keyboard resizing.
+
+The shelf uses fractional selection progress driven by horizontal drag.
+Neighboring spines and covers rotate continuously and expand into their
+layout slots. Tap selection and the All volumes list remain available.
+The reader uses a rigid perspective hinge during a horizontal drag, revealing
+the adjacent page and shading the outgoing one. Previous/Next buttons
+remain available, long definitions scroll vertically, and Reduce Motion
+disables perspective motion. This is not a physically deforming page curl.
+Reading content is spaced vertically with a minimum page height.
+Widget save iconography now matches the bookmark used in the app.
+
+The app icon is an original cream open-book and macron mark on a full-bleed
+#8A0001 field. scripts/generate_app_icon.py renders opaque RGB PNGs for
+every existing asset slot using only the Python standard library. Both CI
+build paths and scripts/generate.sh invoke it before project generation.
+Raw checked-in legacy PNGs are replaced at generation time; direct XcodeGen
+without the generator still uses those legacy files. The visual review
+artifact includes the generated 1024px icon.
+
+Two BookMotion XCTest methods cover interpolation, gesture thresholds and
+boundaries. The existing screenshot UI test additionally selects neighboring
+volumes and advances/returns a reading page. Standalone Linux Swift geometry
+assertions passed; new SwiftUI rendering, touch gestures, icon generator
+execution in CI and updated UI tests remain unverified. Main is unchanged,
+no IPA generated. Semantic retrieval, wider obscure vocabulary, unified
+discovery, and physical-device verification are still outstanding.
