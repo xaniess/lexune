@@ -57,6 +57,7 @@ jobs:
       - name: Generate Xcode project
         run: |
           bash scripts/check_appgroup_sync.sh
+          python3 scripts/generate_app_icon.py
           xcodegen generate
 
       - name: Build for testing
@@ -121,6 +122,8 @@ jobs:
               --path "$RUNNER_TEMP/lexune-visual.xcresult" \
               --output-path "$RUNNER_TEMP/lexune-visual"
           fi
+          mkdir -p "$RUNNER_TEMP/lexune-visual"
+          cp WordOfTheDay/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png "$RUNNER_TEMP/lexune-visual/lexune-app-icon.png"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
