@@ -1,0 +1,2 @@
+Preflight request 001
+Validate the interactive bookshelf, reading pager and generated icon from 01f5bd0, including the CI trigger configuration at 2d5d8ff.
