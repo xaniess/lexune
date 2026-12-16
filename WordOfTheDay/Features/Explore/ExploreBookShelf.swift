@@ -33,7 +33,9 @@ struct ExploreBookShelf: View {
                         ExploreBookFace(volume: volume, progress: opening, reduceMotion: reduceMotion)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(volume.title + ", " + volume.subtitle)
+                    .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("volume-" + volume.id)
                     .accessibilityAddTraits(index == selectedIndex ? .isSelected : [])
                     .accessibilityHidden(abs(centerOf(index, widths: widths) - anchor) > viewport / 2 + widths[index] / 2)
@@ -44,7 +46,6 @@ struct ExploreBookShelf: View {
             .frame(width: geometry.size.width, height: 236, alignment: .leading)
             .clipped()
             .contentShape(Rectangle())
-            .accessibilityIdentifier("volume-shelf")
             .gesture(DragGesture(minimumDistance: 12)
                 .onChanged { value in
                     guard abs(value.translation.width) > abs(value.translation.height) else { return }
