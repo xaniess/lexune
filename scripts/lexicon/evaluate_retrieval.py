@@ -16,9 +16,9 @@ from benchmark_semantics import CASES, tokens
 
 MODELS = {
     "minilm": ("sentence-transformers/all-MiniLM-L6-v2",
-               "f0e720b4416e21613c5f66bd2c80941a1d104e34", ""),
+               "1110a243fdf4706b3f48f1d95db1a4f5529b4d41", ""),
     "bge": ("BAAI/bge-small-en-v1.5",
-            "ceaf0832d92c2e84b1f50f5122a9310fd2214019",
+            "7902cbadf8af79379fa94871920a50a393e7c62b",
             "Represent this sentence for searching relevant passages: "),
 }
 
