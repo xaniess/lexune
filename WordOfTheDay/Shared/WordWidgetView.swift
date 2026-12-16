@@ -110,7 +110,7 @@ struct WordWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: elementAlignment)
             }
             if size == .extraLarge {
-                Text("Tap to open · star to save")
+                Text("Tap to open · bookmark to save")
                     .font(LFWTypography.font(.eyebrow, typeface: typeface, size: 10))
                     .kerning(1.2)
                     .foregroundStyle(palette.secondaryText)
@@ -209,7 +209,7 @@ struct WordWidgetView: View {
 
     @ViewBuilder
     private func starButton(_ word: Word, size: CGFloat) -> some View {
-        let symbol = entry.isStarred ? "star.fill" : "star"
+        let symbol = entry.isStarred ? "bookmark.fill" : "bookmark"
         let color = entry.isStarred ? palette.accent : palette.secondaryText
         if interactiveStar, #available(iOS 17.0, *) {
             Button(intent: ToggleStarIntent(wordID: word.id)) {
@@ -220,7 +220,7 @@ struct WordWidgetView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(entry.isStarred ? "Remove from practice list" : "Save to practice list")
+            .accessibilityLabel(entry.isStarred ? "Remove bookmark" : "Bookmark word")
         } else {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .semibold))
