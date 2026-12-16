@@ -37,6 +37,13 @@ struct RootView: View {
                 OnboardingView()
             }
         }
+        // The presenter must outlive Discover's compact/regular layout switch
+        // when keyboard focus changes the available geometry.
+        .sheet(item: $model.filingWord) { word in
+            CollectionFilingSheet(word: word)
+                .environmentObject(model)
+                .presentationDetents([.medium, .large])
+        }
         .animation(.easeInOut(duration: 0.4), value: model.onboardingComplete)
         .onAppear { applyLegacyTabAppearance() }
         .onChange(of: model.theme) { _, _ in applyLegacyTabAppearance() }
