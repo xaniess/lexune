@@ -226,6 +226,13 @@ final class WordOfTheDayUITests: XCTestCase {
         app.tabBars.buttons["Explore"].tap()
         XCTAssertTrue(app.staticTexts["The library"].waitForExistence(timeout: 5))
         capture("03-explore")
+        let affection = app.buttons["volume-love"]
+        XCTAssertTrue(affection.waitForExistence(timeout: 5))
+        affection.tap()
+        XCTAssertTrue(app.staticTexts["Of affection"].waitForExistence(timeout: 5))
+        let emotion = app.buttons["volume-emotion"]
+        XCTAssertTrue(emotion.waitForExistence(timeout: 5))
+        emotion.tap()
 
         let open = app.buttons["Open volume"]
         scrollToElement(open, in: app, maxSwipes: 3)
@@ -234,6 +241,15 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Definition matches · lexical preview"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 15))
         capture("04-explore-reading")
+        let count = app.staticTexts["reading-page-count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertTrue(count.label.hasPrefix("1 /"))
+        let next = app.buttons["Next"]
+        XCTAssertTrue(next.isEnabled)
+        next.tap()
+        XCTAssertTrue(count.label.hasPrefix("2 /"))
+        app.buttons["Previous"].tap()
+        XCTAssertTrue(count.label.hasPrefix("1 /"))
         app.buttons["Search preferences"].tap()
         XCTAssertTrue(app.sliders["Uniqueness"].waitForExistence(timeout: 5))
         capture("07-search-preferences")
