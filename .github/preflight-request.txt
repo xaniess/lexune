@@ -1,2 +1,2 @@
-Preflight request 002
-Validate individual bookshelf accessibility identifiers and actual volume selection (53ae8f8), plus the existing reader and collection tests.
+Preflight request 003
+Public-source cleanup: verify local-only database generation, credential scan, and previously green editorial UI after publication changes.
