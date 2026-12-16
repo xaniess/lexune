@@ -107,29 +107,7 @@ struct ExploreView: View {
     }
 
     private var shelf: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .bottom, spacing: 5) {
-                    ForEach(volumes) { volume in
-                        let active = volume.id == selectedID
-                        Button {
-                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) {
-                                selectedID = volume.id
-                                proxy.scrollTo(volume.id, anchor: .center)
-                            }
-                        } label: {
-                            ExploreBookFace(volume: volume, active: active,
-                                            reduceMotion: reduceMotion)
-                        }
-                        .buttonStyle(.plain)
-                        .id(volume.id)
-                        .accessibilityLabel(volume.title + ", " + volume.subtitle)
-                        .accessibilityAddTraits(active ? .isSelected : [])
-                    }
-                }.padding(.vertical, 8)
-                    .padding(.horizontal, 4)
-            }
-        }
+        ExploreBookShelf(volumes: volumes, selectedID: $selectedID)
     }
 
     private func categoryList(_ items: [ExploreVolume]) -> some View {
