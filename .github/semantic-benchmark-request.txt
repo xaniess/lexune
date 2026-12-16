@@ -1,1 +1,1 @@
-Experiment 001: compare MiniLM and BGE small on the full development dictionary; report numerical metrics only.
+Experiment 002: verify 45 required literary words, benchmark 34 queries using corrected MiniLM and BGE safetensors revisions.
