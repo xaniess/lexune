@@ -1,2 +1,1 @@
-Preflight request 003
-Public-source cleanup: verify local-only database generation, credential scan, and previously green editorial UI after publication changes.
+Preflight request 004: validate literary corpus changes, generated stable IDs and 45-word coverage against the existing Swift and UI regression suite.
