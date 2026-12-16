@@ -63,19 +63,5 @@ struct BookReadingPager<Page: View>: View {
                     }
                 })
         }
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: move(1)
-            case .decrement: move(-1)
-            @unknown default: break
-            }
-        }
-    }
-
-    private func move(_ offset: Int) {
-        guard count > 0 else { return }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-            selection = Int(BookMotion.clamp(Double(selection + offset), count: count))
-        }
     }
 }
