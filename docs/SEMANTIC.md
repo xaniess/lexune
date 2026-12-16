@@ -142,3 +142,28 @@ index loading, and end-to-end retrieval parity still need validation.
 The semantic branch also requests an independent full iOS preflight to verify
 the nine new curated entries, stable generated seed output, 45-word coverage,
 and existing UI regression tests. No runtime semantic feature is enabled.
+
+
+## Experiment 004 results and follow-up
+
+[Core ML run 49732396318](https://github.com/xaniess/lexune/actions/runs/49732396318):
+conversion and reference pooling/token parity passed across 42 fixtures.
+Minimum reference cosine 0.999999821; float16 package 44,964,368 bytes.
+Swift compilation passed, but the native inference probe failed with
+invalidPrediction before reporting numerical parity. The cause has not
+yet been isolated. Do not claim native encoder readiness.
+
+[iOS preflight 49732400846](https://github.com/xaniess/lexune/actions/runs/49732400846)
+passed the 222 Swift unit tests, both selected UI tests, corpus regeneration
+and 45-word coverage, and credential scan (no findings in fetched refs).
+This validates literary additions but not the experimental semantic runtime.
+
+Experiment 005 compares float16 and float32 model computation separately
+with improved output diagnostics, retaining the original numerical gates.
+A native uncased WordPiece tokenizer and fixture probe now test normalization,
+punctuation, accents, special tokens, unknown words and truncation against
+the pinned Python reference. The 50 fixtures are finite tests, not a proof
+of full Unicode equivalence. Four additional XCTest methods cover synthetic
+vocabulary cases. Only numeric metrics are uploaded. Native tokenization
+and inference still require a successful test run, followed by end-to-end
+retrieval and iOS-device validation. Explore remains lexical-only.
