@@ -229,10 +229,15 @@ final class WordOfTheDayUITests: XCTestCase {
         let affection = app.buttons["volume-love"]
         XCTAssertTrue(affection.waitForExistence(timeout: 5))
         affection.tap()
-        XCTAssertTrue(app.staticTexts["Of affection"].waitForExistence(timeout: 5))
+        let selectedVolume = app.staticTexts["selected-volume-title"]
+        XCTAssertTrue(selectedVolume.waitForExistence(timeout: 5))
+        let affectionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Of affection"), object: selectedVolume)
+        XCTAssertEqual(XCTWaiter.wait(for: [affectionSelected], timeout: 5), .completed)
         let emotion = app.buttons["volume-emotion"]
         XCTAssertTrue(emotion.waitForExistence(timeout: 5))
         emotion.tap()
+        let emotionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "The human heart"), object: selectedVolume)
+        XCTAssertEqual(XCTWaiter.wait(for: [emotionSelected], timeout: 5), .completed)
 
         let open = app.buttons["Open volume"]
         scrollToElement(open, in: app, maxSwipes: 3)
