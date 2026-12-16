@@ -36,7 +36,7 @@ func run() throws {
     var times: [Double] = []
     var maximumError: Double = 0
     var maximumNormError: Double = 0
-    for fixture in fixtures {
+    for (fixtureIndex, fixture) in fixtures.enumerated() {
         guard fixture.embedding.count == 384 else { throw ProbeError.invalidFixture }
         let provider = try MLDictionaryFeatureProvider(dictionary: [
             "input_ids": MLFeatureValue(multiArray: try input(fixture.tokenIDs)),
@@ -45,14 +45,26 @@ func run() throws {
         let start = ProcessInfo.processInfo.systemUptime
         let prediction = try model.prediction(from: provider)
         times.append(ProcessInfo.processInfo.systemUptime - start)
-        guard let result = prediction.featureValue(for: "embedding")?.multiArrayValue,
-              result.count == 384 else { throw ProbeError.invalidPrediction }
+        guard let result = prediction.featureValue(for: "embedding")?.multiArrayValue else {
+            print("Missing embedding: available outputs = \(prediction.featureNames.sorted())")
+            throw ProbeError.invalidPrediction
+        }
+        guard result.count == 384 else {
+            print("Wrong output shape: \(result.shape), count \(result.count)")
+            throw ProbeError.invalidPrediction
+        }
         let values = (0..<384).map { result[$0].doubleValue }
         let expected = fixture.embedding.map(Double.init)
-        guard values.allSatisfy({ $0.isFinite }) else { throw ProbeError.invalidPrediction }
+        guard values.allSatisfy({ $0.isFinite }) else {
+            print("Nonfinite embedding at fixture \(fixtureIndex + 1): \(values.filter { !$0.isFinite }.count) coordinates")
+            throw ProbeError.invalidPrediction
+        }
         let norm = sqrt(values.reduce(0) { $0 + $1 * $1 })
         let expectedNorm = sqrt(expected.reduce(0) { $0 + $1 * $1 })
-        guard norm > 0, expectedNorm > 0 else { throw ProbeError.invalidPrediction }
+        guard norm > 0, expectedNorm > 0 else {
+            print("Zero embedding norm at fixture \(fixtureIndex + 1)")
+            throw ProbeError.invalidPrediction
+        }
         let cosine = zip(values, expected).reduce(0.0) { $0 + $1.0 * $1.1 } / (norm * expectedNorm)
         similarities.append(cosine)
         maximumError = max(maximumError, zip(values, expected).map { abs($0.0 - $0.1) }.max() ?? 0)
