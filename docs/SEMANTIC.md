@@ -167,3 +167,29 @@ of full Unicode equivalence. Four additional XCTest methods cover synthetic
 vocabulary cases. Only numeric metrics are uploaded. Native tokenization
 and inference still require a successful test run, followed by end-to-end
 retrieval and iOS-device validation. Explore remains lexical-only.
+
+
+## Experiment 005 results and precision isolation
+
+[Run 49753355200](https://github.com/xaniess/lexune/actions/runs/49753355200)
+was red overall because the float16 inference job failed. Both jobs passed
+all 50 native WordPiece token-ID and mask comparisons. Float32 native Core
+ML inference passed: minimum cosine 0.99999999999803979, maximum absolute
+coordinate error 4.2840838432312012e-07, package 89,839,547 bytes.
+The float16 package (44,964,368 bytes) converted successfully but returned
+384 nonfinite coordinates for fixture 1. The tokenizer is not implicated by
+these results. The native inference probe itself still uses the reference
+token IDs; complete native-text-to-ranking integration is untested.
+
+Experiment 006 isolates a plausible cause: BERT constructs a float32
+minimum-value additive attention bias, which may overflow in the float16
+conversion. The new experimental encoder directly calls BERT's embeddings
+and encoder stack using a finite -10000 bias for padded positions and zero
+for valid positions. The existing Python reference checks must pass before
+conversion, and all original Swift parity thresholds remain unchanged.
+The float32 original-mask job serves as a known-good control. This is a
+hypothesis, not a confirmed root cause. If float16 remains nonfinite, retain
+the verified float32 path for integration experiments and independently
+evaluate mixed precision or weight-only compression. Do not ship the failed
+float16 model or silently relax the gates. No runtime integration or public
+model assets are added by this experiment.
