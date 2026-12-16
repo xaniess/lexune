@@ -247,6 +247,7 @@ private struct ExploreResultsView: View {
             } else if pageMode {
                 BookReadingPager(count: matches.count, selection: $page) { index in
                     let match = matches[index]
+                    GeometryReader { pageGeometry in
                     ScrollView {
                             VStack(alignment: .leading, spacing: 18) {
                                 HStack {
@@ -259,6 +260,7 @@ private struct ExploreResultsView: View {
                                     CollectionActions(word: .init(id: Int(match.entryID), headword: match.headword))
                                 }
                                 Divider()
+                                Spacer(minLength: 16)
                                 Text(match.headword)
                                     .font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 46, weight: 400))
                                     .foregroundStyle(model.theme.colors.primaryText)
@@ -272,11 +274,12 @@ private struct ExploreResultsView: View {
                                     .font(LFWTypography.font(.definition, typeface: model.theme.typeface, size: 24))
                                     .foregroundStyle(model.theme.colors.primaryText)
                                     .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 16)
                                 Divider()
                                 Text(match.source).font(.caption).foregroundStyle(.secondary)
                                 NavigationLink("All meanings", value: entry(match))
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: max(0, pageGeometry.size.height - 48), alignment: .topLeading)
                             .padding(24)
                             .background(alignment: .leading) {
                                 Rectangle()
@@ -287,6 +290,7 @@ private struct ExploreResultsView: View {
                             }
                     }
                     .background(model.theme.colors.backgroundTop)
+                    }
                 }
                 HStack {
                     Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { page -= 1 } } label: { Label("Previous", systemImage: "chevron.left").frame(minHeight: 44) }
