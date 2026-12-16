@@ -24,16 +24,30 @@ DIMENSIONS = 384
 
 
 class Encoder(nn.Module):
-    def __init__(self, backbone):
+    def __init__(self, backbone, finite_attention_mask=False):
         super().__init__()
         self.backbone = backbone
+        self.finite_attention_mask = finite_attention_mask
 
     def forward(self, input_ids, attention_mask):
         ids = input_ids.to(torch.long)
         mask = attention_mask.to(torch.long)
-        hidden = self.backbone(input_ids=ids, attention_mask=mask,
-                               token_type_ids=torch.zeros_like(ids),
-                               return_dict=False)[0]
+        if self.finite_attention_mask:
+            # BERT's ordinary float32 mask uses the minimum representable
+            # float32 value. Casting that sentinel to float16 can overflow.
+            # Construct the additive attention bias directly with a finite,
+            # half-representable constant instead. Valid keys get zero bias.
+            embedded = self.backbone.embeddings(input_ids=ids,
+                                                token_type_ids=torch.zeros_like(ids))
+            bias = (1.0 - mask[:, None, None, :].to(embedded.dtype)) * -10000.0
+            hidden = self.backbone.encoder(
+                embedded, attention_mask=bias,
+                head_mask=[None] * self.backbone.config.num_hidden_layers,
+                return_dict=False)[0]
+        else:
+            hidden = self.backbone(input_ids=ids, attention_mask=mask,
+                                   token_type_ids=torch.zeros_like(ids),
+                                   return_dict=False)[0]
         weights = mask.unsqueeze(-1).to(hidden.dtype)
         pooled = (hidden * weights).sum(dim=1) / weights.sum(dim=1).clamp(min=1)
         return torch.nn.functional.normalize(pooled, p=2, dim=1)
@@ -43,6 +57,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--precision", choices=("float16", "float32"), default="float16")
+    parser.add_argument("--finite-attention-mask", action="store_true")
     args = parser.parse_args()
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
@@ -55,7 +70,8 @@ def main():
     reference.eval()
     tokenizer = AutoTokenizer.from_pretrained(name, revision=revision,
         trust_remote_code=False, use_fast=True)
-    encoder = Encoder(reference[0].auto_model).eval()
+    encoder = Encoder(reference[0].auto_model,
+                      finite_attention_mask=args.finite_attention_mask).eval()
     texts = [query for query, _ in EVALUATION] + [
         "acedia: spiritual listlessness and apathy",
         "aporia: an impasse in reasoning",
@@ -132,6 +148,7 @@ def main():
                "dimensions": DIMENSIONS, "fixtures": len(fixtures),
                "reference_min_cosine": worst_reference_cosine,
                "package_bytes": model_bytes, "compute_precision": args.precision,
+               "attention_mask_mode": "finite-minus-10000" if args.finite_attention_mask else "original",
                "conversion_seconds": round(time.perf_counter() - start, 3)}
     (out / "conversion-metrics.json").write_text(json.dumps(summary, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
