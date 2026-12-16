@@ -1,1 +1,1 @@
-Experiment 005: compare float16 and float32 native inference, report output diagnostics, and validate exact native WordPiece token IDs and masks on 50 fixtures.
+Experiment 006: test finite additive attention bias in float16 against original-mask float32 control, with unchanged 50-fixture tokenizer and inference parity gates.
