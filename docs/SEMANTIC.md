@@ -10,7 +10,7 @@ without remote model code. Both index headword plus individual definition
 and deduplicate results by stable entry ID. BGE uses its short-query retrieval
 instruction; MiniLM uses the original query.
 
-The evaluation uses 30 authored example queries, including paraphrases,
+The evaluation uses 34 authored example queries, including paraphrases,
 rare words, emotional concepts and concepts with potentially absent examples.
 Report covered-case Hit@5/10, reciprocal rank at 10, and example recall at 10.
 Coverage is reported separately. These examples are not exhaustive relevance
@@ -35,3 +35,25 @@ No raw definitions, SQLite files, embedding vectors or weights are uploaded.
 
 CPU runner latency is not device latency. No mobile runtime or semantic
 quality improvement is claimed until measured.
+
+
+## Literary vocabulary coverage
+
+The previous generated 16,615-entry database was inspected directly.
+Acedia and aporia were curated; effuse was dictionary-only; irascibility
+was absent. Nine missing literary entries now have independently authored
+seed definitions and stable IDs: irascibility, hiraeth, apricity,
+ineffability, ephemerality, apophasis, disquietude, penumbra and fulgurant.
+The seed expansion follows the existing CC0 corpus convention. Their
+difficulty bands are editorial judgments, not measured frequency.
+The 45-word required coverage set must have at least one nonempty sense
+in either pool; anemoia and sonder are watch-list modern coinages pending
+provenance/register review. This is a small regression set, not a claim
+that rare-word coverage is complete.
+
+The first benchmark's Python tests and dictionary build passed, but
+both model loads failed. The model revisions were corrected to repository
+trees verified to contain config.json and model.safetensors; unsafe pickle
+fallback remains disabled. Four literary paraphrases were added as
+supplementary evaluation queries. A fresh benchmark is required before
+making claims about retrieval performance.
