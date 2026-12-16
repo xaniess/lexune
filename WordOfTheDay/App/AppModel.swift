@@ -27,6 +27,13 @@ final class AppModel: ObservableObject {
     @Published private(set) var onboardingComplete: Bool
     @Published private(set) var starredIDs: [Int]
     @Published private(set) var collectionState = CollectionState()
+    /// Transient presentation state, intentionally independent of layout and persistence.
+    @Published var filingWord: CollectedWord?
+
+    func presentCollectionFiling(for word: CollectedWord) {
+        bookmark(word)
+        filingWord = word
+    }
     /// Per-word in-app assessments (wordID → known). Published so the Today
     /// screen can reflect an answer the instant it's recorded — a mark that
     /// doesn't move the band (and so doesn't swap the day's word) still needs
