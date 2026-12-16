@@ -42,6 +42,7 @@ class Encoder(nn.Module):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--precision", choices=("float16", "float32"), default="float16")
     args = parser.parse_args()
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
@@ -64,6 +65,14 @@ def main():
         "",
         "a " * 140 + "truncated",
         "東京 and the sound of rain",
+        "irascibility, effuse; aporia!",
+        "coöperate — re-enter / 123.45",
+        "don’t confuse a word with its meaning",
+        "a\u00a0word\u200bwithout\u0000noise",
+        "[CLS] [MASK] [SEP] [UNK] [PAD]",
+        "🦋 a fleeting moment",
+        "İstanbul and the café",
+        "x" * 101,
     ]
     fixtures = []
     worst_reference_cosine = 1.0
@@ -108,7 +117,7 @@ def main():
         inputs=[ct.TensorType(name="input_ids", shape=(1, LENGTH), dtype=np.int32),
                 ct.TensorType(name="attention_mask", shape=(1, LENGTH), dtype=np.int32)],
         outputs=[ct.TensorType(name="embedding", dtype=np.float32)],
-        compute_precision=ct.precision.FLOAT16,
+        compute_precision=ct.precision.FLOAT16 if args.precision == "float16" else ct.precision.FLOAT32,
         compute_units=ct.ComputeUnit.CPU_ONLY)
     model_path = out / "MiniLM.mlpackage"
     converted.author = "Sentence Transformers contributors; conversion by lūtera"
@@ -122,7 +131,7 @@ def main():
     summary = {"model": name, "revision": revision, "sequence_length": LENGTH,
                "dimensions": DIMENSIONS, "fixtures": len(fixtures),
                "reference_min_cosine": worst_reference_cosine,
-               "package_bytes": model_bytes, "compute_precision": "float16",
+               "package_bytes": model_bytes, "compute_precision": args.precision,
                "conversion_seconds": round(time.perf_counter() - start, 3)}
     (out / "conversion-metrics.json").write_text(json.dumps(summary, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
