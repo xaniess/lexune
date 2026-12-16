@@ -1,1 +1,1 @@
-Experiment 002: verify 45 required literary words, benchmark 34 queries using corrected MiniLM and BGE safetensors revisions.
+Experiment 003: compare float32, float16 and row-scaled int8 MiniLM hybrid indexes on identical 34-query corpus; run compact-index unit tests.
