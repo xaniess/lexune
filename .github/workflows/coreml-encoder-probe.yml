@@ -14,7 +14,7 @@ permissions:
 jobs:
   encoder-parity:
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -45,12 +45,13 @@ jobs:
           MASK_MODE: ${{ matrix.mask_mode }}
         run: |
           set -euo pipefail
-          extra=()
           if [[ "$MASK_MODE" == finite ]]; then
-            extra+=(--finite-attention-mask)
+            .coreml-venv/bin/python scripts/semantic/export_coreml.py \
+              --output build/coreml-probe --precision "$PRECISION" --finite-attention-mask
+          else
+            .coreml-venv/bin/python scripts/semantic/export_coreml.py \
+              --output build/coreml-probe --precision "$PRECISION"
           fi
-          .coreml-venv/bin/python scripts/semantic/export_coreml.py \
-            --output build/coreml-probe --precision "$PRECISION" "${extra[@]}"
       - name: Validate native WordPiece tokenizer
         run: |
           swiftc WordOfTheDay/Features/Explore/Semantic/WordPieceTokenizer.swift scripts/semantic/probe_tokenizer.swift -o build/coreml-probe/tokenizer-probe
@@ -63,6 +64,29 @@ jobs:
         run: |
           build/coreml-probe/probe build/coreml-probe/MiniLM.mlpackage \
             build/coreml-probe/fixtures.json build/coreml-probe/swift-metrics.json
+      - name: Compile native retrieval pipeline and run synthetic tests
+        if: matrix.precision == 'float16'
+        run: |
+          swiftc -O WordOfTheDay/Features/Explore/Semantic/*.swift \
+            WordOfTheDay/Features/Explore/ExploreRanking.swift \
+            WordOfTheDay/Features/Lexicon/LexiconDatabase.swift \
+            scripts/semantic/probe_native_retrieval.swift -o build/coreml-probe/retrieval-probe
+          build/coreml-probe/retrieval-probe --self-test
+      - name: Generate and verify dictionary on the same runner
+        if: matrix.precision == 'float16'
+        run: |
+          bash scripts/lexicon/prepare_app_dictionary.sh
+          .venv/bin/python scripts/lexicon/check_vocabulary_coverage.py --database build/lexicon.sqlite
+      - name: Generate ephemeral compact index and ranking fixtures
+        if: matrix.precision == 'float16'
+        run: |
+          .coreml-venv/bin/python scripts/semantic/build_native_index.py \
+            --database build/lexicon.sqlite --output build/coreml-probe
+      - name: Run native text-to-hybrid-ranking parity
+        if: matrix.precision == 'float16'
+        run: |
+          build/coreml-probe/retrieval-probe build/coreml-probe build/lexicon.sqlite \
+            build/coreml-probe/retrieval-metrics.json
       - name: Publish numeric metrics only
         if: always()
         uses: actions/upload-artifact@v4
@@ -72,5 +96,7 @@ jobs:
             build/coreml-probe/conversion-metrics.json
             build/coreml-probe/swift-metrics.json
             build/coreml-probe/tokenizer-metrics.json
+            build/coreml-probe/retrieval-metrics.json
           if-no-files-found: warn
           retention-days: 14
+

@@ -1,1 +1,1 @@
-Experiment 006: test finite additive attention bias in float16 against original-mask float32 control, with unchanged 50-fixture tokenizer and inference parity gates.
+Experiment 007: validate native text-to-hybrid retrieval with the verified finite-mask FP16 encoder, compact index, generated dictionary, and 34 reference ranking cases; repair original-mask FP32 control shell invocation.

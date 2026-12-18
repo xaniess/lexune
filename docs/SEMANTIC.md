@@ -193,3 +193,49 @@ the verified float32 path for integration experiments and independently
 evaluate mixed precision or weight-only compression. Do not ship the failed
 float16 model or silently relax the gates. No runtime integration or public
 model assets are added by this experiment.
+
+
+## Measured experiment 006
+
+[Run 49885662564](https://github.com/xaniess/lexune/actions/runs/49885662564)
+passed the finite-mask FP16 job: exact tokenizer matches 50/50, minimum
+native/reference cosine 0.9999432081, max absolute coordinate error
+0.0016869865, max norm error 0.0003695247, 44,964,420-byte package.
+Warm median prediction was 22.7165 ms on macOS CPU only, versus 55.5985 ms
+in the previous FP32 experiment (separate runners). This supports the
+finite-bias hypothesis. The FP32 control failed before conversion due to
+Bash 3.2 treating the empty optional-argument array as unbound, not a
+numerical failure. The previously verified FP32 result remains valid.
+
+## Experiment 007: native end-to-end retrieval
+
+Keep the finite FP16 encoder and int8 index as provisional choices.
+Build a private versioned index from the same generated English dictionary
+using the pinned 96-token MiniLM reference. Bind the index to the database
+SHA-256, ordered stable (entry ID, sense ID) identity, vector and scale hashes.
+Native code memory-maps packed bytes, validates scales, precomputes int8
+row norms, and computes bounded-memory cosine scores; positive per-row
+scales cancel in cosine similarity. The reusable development pipeline
+loads the native WordPiece vocabulary and compiled Core ML encoder,
+ranks semantic senses, calls the real lexical ranker and applies the same
+equal-weight reciprocal-rank fusion (k=60, top 100 per engine). Semantic
+sense wins for a shared entry ID.
+
+On all 34 authored queries, compare native tokens and embeddings, lexical
+top-ten overlap, semantic int8 overlap, and final hybrid top-ten overlap
+against fresh Python references (both compact and float32). Predeclared
+migration gates: 34 exact native tokenizations, minimum cosine >= .9995,
+mean lexical overlap >= .98, mean hybrid float32 overlap >= .95,
+minimum per-case hybrid float32 overlap >= .8, and no more than one
+covered-case Hit@10 loss relative to the float32 reference. Report separate
+encoding and ranking latencies, including first query, and covered-case
+example metrics. These gates are engineering parity checks, not human
+relevance judgments. Synthetic native checks exercise cosine, malformed
+inputs, sense grouping and fusion. The FP32 shell control is repaired.
+
+Do not bundle or upload the model, vocabulary, database, packed vectors,
+scales or private fixtures. The workflow publishes only numeric reports.
+The existing shipping Explore view is intentionally unchanged; before
+activation independently validate qualitative relevance/abstention,
+cancellation and resource behavior, physical iPhone latency and memory,
+offline distribution/license notices and clearly labeled lexical fallback.
