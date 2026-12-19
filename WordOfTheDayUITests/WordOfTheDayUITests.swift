@@ -233,11 +233,31 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(selectedVolume.waitForExistence(timeout: 5))
         let affectionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Of affection"), object: selectedVolume)
         XCTAssertEqual(XCTWaiter.wait(for: [affectionSelected], timeout: 5), .completed)
+        capture("03b-explore-cover")
+
+        // Tapping the exposed cover opens the same paged reader as the
+        // explicit Open volume control. Returning should retain the selection.
+        affection.tap()
+        XCTAssertTrue(app.navigationBars["Of affection"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 15))
+        app.navigationBars["Of affection"].buttons.firstMatch.tap()
+        XCTAssertTrue(selectedVolume.waitForExistence(timeout: 5))
+        XCTAssertEqual(selectedVolume.label, "Of affection")
+
         let emotion = app.buttons["volume-emotion"]
         XCTAssertTrue(emotion.waitForExistence(timeout: 5))
         emotion.tap()
         let emotionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "The human heart"), object: selectedVolume)
         XCTAssertEqual(XCTWaiter.wait(for: [emotionSelected], timeout: 5), .completed)
+
+        // The horizontal gesture changes selection without entering the reader.
+        let start = emotion.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+        start.press(forDuration: 0.12, thenDragTo: start.withOffset(CGVector(dx: -95, dy: 0)))
+        let swiped = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Of affection"), object: selectedVolume)
+        XCTAssertEqual(XCTWaiter.wait(for: [swiped], timeout: 5), .completed)
+        emotion.tap()
+        let returned = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "The human heart"), object: selectedVolume)
+        XCTAssertEqual(XCTWaiter.wait(for: [returned], timeout: 5), .completed)
 
         let open = app.buttons["Open volume"]
         scrollToElement(open, in: app, maxSwipes: 3)
@@ -282,3 +302,4 @@ final class WordOfTheDayUITests: XCTestCase {
         }
     }
 }
+

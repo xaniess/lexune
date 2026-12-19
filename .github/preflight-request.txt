@@ -1,2 +1,1 @@
-Preflight request 003
-Public-source cleanup: verify local-only database generation, credential scan, and previously green editorial UI after publication changes.
+Validate the native 3D Explore bookshelf: connected face projection, staged pull and turn, shelf bounds, Reduce Motion, swipe selection, selected-cover navigation and editorial screenshots.
