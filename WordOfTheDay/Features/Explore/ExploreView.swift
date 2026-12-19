@@ -6,6 +6,7 @@ struct ExploreView: View {
     @AppStorage("lexune.explore.uniqueness") private var uniqueness = 60.0
     @AppStorage("lexune.explore.volumes") private var savedJSON = "[]"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var path = NavigationPath()
     @State private var search = ""
     @State private var selectedID = ExploreVolume.builtIn[0].id
     @State private var wordLookup = false
@@ -20,7 +21,7 @@ struct ExploreView: View {
     private var input: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text("explore").font(LFWTypography.font(.heroWord, typeface: model.theme.typeface, size: 42, weight: 400))
@@ -108,7 +109,10 @@ struct ExploreView: View {
     }
 
     private var shelf: some View {
-        ExploreBookShelf(volumes: volumes, selectedID: $selectedID)
+        ExploreBookShelf(volumes: volumes, selectedID: $selectedID) { volume in
+            path.append(ExploreRequest(title: volume.title, query: volume.query,
+                                       wordLookup: false, startsReading: true))
+        }
     }
 
     private func categoryList(_ items: [ExploreVolume]) -> some View {
@@ -380,3 +384,4 @@ private struct ExploreResultsView: View {
         loading = false
     }
 }
+
