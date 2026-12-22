@@ -48,7 +48,7 @@ jobs:
   unit-tests:
     name: Swift unit tests
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 55
     defaults:
       run:
         shell: bash
@@ -77,6 +77,14 @@ jobs:
       # out of the app/widget bundles and break DesignSystemBridgeTests.
       - name: Fetch bundled OFL variable fonts
         run: bash scripts/fetch_fonts.sh
+
+      - uses: actions/setup-python@v5
+        if: github.ref_name == 'experiment/semantic-retrieval'
+        with:
+          python-version: '3.11'
+      - name: Generate and benchmark private semantic assets
+        if: github.ref_name == 'experiment/semantic-retrieval'
+        run: bash scripts/semantic/prepare_app_semantic.sh
 
       - name: Generate Xcode project
         run: |
@@ -138,6 +146,26 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/lexune-visual.xcresult" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Verify native meaning search in an asset-enabled iOS simulator
+        if: github.ref_name == 'experiment/semantic-retrieval'
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -scheme WordOfTheDay \
+            -destination "$LEXUNE_SIM_DEST" \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_semanticPhraseSearch \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/lexune-semantic-visual.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref_name == 'experiment/semantic-retrieval'
+        with:
+          name: semantic-native-app-metrics
+          path: build/semantic-app-metrics.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Export visual review attachments
         if: always()
         run: |
@@ -145,6 +173,11 @@ jobs:
             xcrun xcresulttool export attachments \
               --path "$RUNNER_TEMP/lexune-visual.xcresult" \
               --output-path "$RUNNER_TEMP/lexune-visual"
+          fi
+          if [[ -d "$RUNNER_TEMP/lexune-semantic-visual.xcresult" ]]; then
+            xcrun xcresulttool export attachments \
+              --path "$RUNNER_TEMP/lexune-semantic-visual.xcresult" \
+              --output-path "$RUNNER_TEMP/lexune-visual/semantic-preview"
           fi
           mkdir -p "$RUNNER_TEMP/lexune-visual"
           cp WordOfTheDay/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png "$RUNNER_TEMP/lexune-visual/lexune-app-icon.png"
@@ -155,3 +188,4 @@ jobs:
           path: ${{ runner.temp }}/lexune-visual
           if-no-files-found: warn
           retention-days: 7
+

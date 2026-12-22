@@ -46,6 +46,12 @@ targets:
         optional: true
       - path: WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt
         buildPhase: resources
+      # Development-only, locally generated folder. It is omitted from
+      # ordinary builds and never bundled in the widget.
+      - path: WordOfTheDay/SemanticResources
+        type: folder
+        buildPhase: resources
+        optional: true
     # App Group: app + widget share one container. Keep the identifier in sync
     # with AppGroup.identifier in WordOfTheDay/Shared/AppGroup.swift —
     # scripts/check_appgroup_sync.sh (and CI) enforce it.
@@ -152,3 +158,4 @@ schemes:
       config: Release
     profile:
       config: Release
+

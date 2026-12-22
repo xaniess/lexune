@@ -198,7 +198,7 @@ final class WordOfTheDayUITests: XCTestCase {
     }
 
     func test_editorialScreenshots() throws {
-        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding", "-UITestForceLexical"]
         app.launch()
         let discover = app.tabBars.buttons["Discover"]
         XCTAssertTrue(discover.waitForExistence(timeout: 10))
@@ -243,7 +243,10 @@ final class WordOfTheDayUITests: XCTestCase {
         scrollToElement(open, in: app, maxSwipes: 3)
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         open.tap()
-        XCTAssertTrue(app.staticTexts["Definition matches · lexical preview"].waitForExistence(timeout: 10))
+        let method = app.staticTexts["explore-retrieval-method"]
+        XCTAssertTrue(method.waitForExistence(timeout: 10))
+        let lexical = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Definition matches · lexical preview"), object: method)
+        XCTAssertEqual(XCTWaiter.wait(for: [lexical], timeout: 20), .completed)
         XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 15))
         capture("04-explore-reading")
         let count = app.staticTexts["reading-page-count"]
@@ -268,6 +271,42 @@ final class WordOfTheDayUITests: XCTestCase {
         capture("05-settings")
     }
 
+    /// Run only in the private, generated-asset simulator preflight.
+    /// A missing or malformed model must fail this test rather than silently
+    /// passing through the normal lexical fallback.
+    func test_semanticPhraseSearch() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launch()
+        let explore = app.tabBars.buttons["Explore"]
+        XCTAssertTrue(explore.waitForExistence(timeout: 10))
+        explore.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("a quiet sadness about the past")
+        let search = app.buttons["Explore this meaning"]
+        scrollToElement(search, in: app, maxSwipes: 3)
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        let method = app.staticTexts["explore-retrieval-method"]
+        XCTAssertTrue(method.waitForExistence(timeout: 10))
+        let hybrid = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Semantic + definition matches · preview"), object: method)
+        XCTAssertEqual(XCTWaiter.wait(for: [hybrid], timeout: 60), .completed)
+        let reading = app.buttons["Reading view"]
+        XCTAssertTrue(reading.waitForExistence(timeout: 5))
+        reading.tap()
+        XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 15))
+        capture("09-semantic-reading")
+        app.buttons["Search preferences"].tap()
+        XCTAssertTrue(app.sliders["Uniqueness"].waitForExistence(timeout: 5))
+        app.sliders["Uniqueness"].adjust(toNormalizedSliderPosition: 0.9)
+        app.buttons["Apply"].tap()
+        XCTAssertEqual(XCTWaiter.wait(for: [
+            XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Semantic + definition matches · preview"), object: method)
+        ], timeout: 30), .completed)
+        XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 10))
+    }
+
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -282,3 +321,4 @@ final class WordOfTheDayUITests: XCTestCase {
         }
     }
 }
+

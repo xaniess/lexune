@@ -125,11 +125,21 @@ private func run() throws {
     var embeddingParity: [Double] = [], lexicalOverlap: [Double] = []
     var compactOverlap: [Double] = [], fp32Overlap: [Double] = [], semanticOverlap: [Double] = []
     var encTimes: [Double] = [], rankTimes: [Double] = [], totalTimes: [Double] = []
+    var semanticTimes: [Double] = [], lexicalTimes: [Double] = [], oldLexicalTimes: [Double] = []
+    var lexicalExact = 0
     var perCase: [[String: Any]] = []
     for (i, fixture) in fixtures.enumerated() {
         let tokens = search.encoder.tokens(fixture.query)
         guard tokens.tokenIDs == fixture.tokenIDs, tokens.attentionMask == fixture.attentionMask,
               let result = try search.search(fixture.query) else { throw ProbeError.invalidFixture }
+        let baselineStart = ProcessInfo.processInfo.systemUptime
+        let baseline = ExploreRanking.rank(search.rows, query: fixture.query, uniqueness: 60, limit: 100)
+        oldLexicalTimes.append(ProcessInfo.processInfo.systemUptime - baselineStart)
+        let exact = baseline.map(\.senseID) == result.lexical.map(\.senseID)
+            && baseline.map(\.id) == result.lexical.map(\.id)
+        if exact { lexicalExact += 1 }
+        semanticTimes.append(result.semanticSeconds)
+        lexicalTimes.append(result.lexicalSeconds)
         let l = result.lexical.map(\.id), s = result.semantic.map(\.id), h = result.hybrid.map(\.id)
         let similarity = try cosine(result.embedding, fixture.embedding)
         let lo = overlap(l, fixture.lexical), so = overlap(s, fixture.semanticInt8)
@@ -152,6 +162,11 @@ private func run() throws {
         "cases": fixtures.count, "tokenizer_exact_matches": fixtures.count, "rows": search.rows.count,
         "covered_cases": native.count, "minimum_embedding_cosine": embeddingParity.min() ?? 0,
         "mean_lexical_top10_overlap": mean(lexicalOverlap),
+        "indexed_lexical_exact_rank_and_sense_matches": lexicalExact,
+        "lexical_posting_count": search.lexicalIndex.postingCount,
+        "median_warm_indexed_lexical_seconds": median(Array(lexicalTimes.dropFirst())),
+        "median_warm_baseline_lexical_seconds": median(Array(oldLexicalTimes.dropFirst())),
+        "median_warm_semantic_scoring_seconds": median(Array(semanticTimes.dropFirst())),
         "mean_semantic_int8_top10_overlap": mean(semanticOverlap),
         "mean_hybrid_int8_top10_overlap": mean(compactOverlap),
         "mean_hybrid_float32_top10_overlap": mean(fp32Overlap),
@@ -170,6 +185,7 @@ private func run() throws {
     print(String(decoding: data, as: UTF8.self))
     // Predeclared migration gates, not human relevance or abstention claims.
     guard native.count > 0, (embeddingParity.min() ?? 0) >= 0.9995,
+          lexicalExact == fixtures.count,
           mean(lexicalOverlap) >= 0.98, mean(fp32Overlap) >= 0.95,
           (fp32Overlap.min() ?? 0) >= 0.8,
           native.hit10 >= fp32.hit10 - 1 else { throw ProbeError.parityFailed }
@@ -184,3 +200,4 @@ struct NativeRetrievalProbe {
         }
     }
 }
+

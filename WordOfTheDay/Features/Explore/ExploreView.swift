@@ -180,6 +180,7 @@ private struct ExploreResultsView: View {
     @State private var uniqueness: Double
     @State private var appliedUniqueness: Double
     @State private var matches: [ExploreRanking.Match] = []
+    @State private var retrievalMethod: ExploreSearchService.Method?
     @State private var entries: [LexiconDatabase.Entry] = []
     @State private var error: String?
     @State private var loading = true
@@ -199,7 +200,8 @@ private struct ExploreResultsView: View {
         VStack(spacing: 8) {
             if !request.wordLookup {
                 HStack(spacing: 8) {
-                    Text("Definition matches · lexical preview")
+                    Text(retrievalMethod?.label ?? "Exploring meanings")
+                        .accessibilityIdentifier("explore-retrieval-method")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 2)
@@ -244,7 +246,7 @@ private struct ExploreResultsView: View {
                 .overlay { if entries.isEmpty { ContentUnavailableView("No matching words", systemImage: "magnifyingglass") } }
             } else if matches.isEmpty {
                 ContentUnavailableView("No matching definitions", systemImage: "magnifyingglass",
-                                       description: Text("Try a shorter phrase or different keywords."))
+                                       description: Text("Try a shorter phrase or different words."))
             } else if pageMode {
                 BookReadingPager(count: matches.count, selection: $page) { index in
                     let match = matches[index]
@@ -322,7 +324,7 @@ private struct ExploreResultsView: View {
             NavigationStack {
                 VStack(alignment: .leading, spacing: 20) {
                     UniquenessControl(value: $uniqueness)
-                    Text("Only changes the ranking of matching definitions for this search.")
+                    Text("Changes the preference for less familiar words within this search.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
@@ -354,6 +356,7 @@ private struct ExploreResultsView: View {
     @MainActor private func load() async {
         loading = true
         error = nil
+        retrievalMethod = nil
         page = 0
         let query = request.query
         let direct = request.wordLookup
@@ -361,17 +364,20 @@ private struct ExploreResultsView: View {
         let known = Set(model.difficultyMarks.compactMap { $0.value ? Int64($0.key) : nil })
         do {
             if direct {
-                let result = try await Task.detached(priority: .userInitiated) {
-                    try LexiconDatabase.bundled().search(query)
-                }.value
+                let result = try await ExploreSearchService.shared.lookup(query)
                 guard !Task.isCancelled else { return }
                 entries = result
             } else {
-                let result = try await Task.detached(priority: .userInitiated) {
-                    try LexiconDatabase.bundled().explore(query, uniqueness: preference, known: known)
-                }.value
+                #if DEBUG
+                let forceLexical = ProcessInfo.processInfo.arguments.contains("-UITestForceLexical")
+                #else
+                let forceLexical = false
+                #endif
+                let result = try await ExploreSearchService.shared.search(query, uniqueness: preference,
+                                                                         known: known, forceLexical: forceLexical)
                 guard !Task.isCancelled else { return }
-                matches = result
+                matches = result.matches
+                retrievalMethod = result.method
             }
         } catch {
             guard !Task.isCancelled else { return }
@@ -380,3 +386,4 @@ private struct ExploreResultsView: View {
         loading = false
     }
 }
+

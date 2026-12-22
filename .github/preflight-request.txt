@@ -1,1 +1,1 @@
-Preflight request 004: validate literary corpus changes, generated stable IDs and 45-word coverage against the existing Swift and UI regression suite.
+Experiment 008: benchmark indexed lexical ranking with exact baseline rank/sense parity, generate ephemeral FP16/int8 semantic resources, compile and verify the actual iOS Explore hybrid path and lexical fallback.

@@ -10,17 +10,21 @@ final class NativeSemanticSearch {
         let embedding: [Float]
         let encodingSeconds: Double
         let rankingSeconds: Double
+        let semanticSeconds: Double
+        let lexicalSeconds: Double
     }
 
     let rows: [ExploreRanking.Match]
     let index: CompactSemanticIndex
     let encoder: MiniLMEncoder
+    let lexicalIndex: ExploreRanking.Index
 
     init(database: LexiconDatabase, assetDirectory: URL, compiledModelURL: URL) throws {
         let loadedRows = try database.exploreRows()
         rows = loadedRows
         index = try CompactSemanticIndex(directory: assetDirectory,
                                          databaseURL: database.url, rows: loadedRows)
+        lexicalIndex = try ExploreRanking.Index(rows: loadedRows)
         encoder = try MiniLMEncoder(modelURL: compiledModelURL,
             vocabularyURL: assetDirectory.appendingPathComponent("vocabulary.json"))
     }
@@ -35,12 +39,16 @@ final class NativeSemanticSearch {
         let embedding = try encoder.encode(query)
         let encoded = ProcessInfo.processInfo.systemUptime
         let semantic = try SemanticRanking.top(rows, scores: index.scores(query: embedding))
-        let lexical = ExploreRanking.rank(rows, query: query, uniqueness: uniqueness,
-                                          known: known, limit: 100)
+        let scored = ProcessInfo.processInfo.systemUptime
+        let lexical = try lexicalIndex.rank(query: query, uniqueness: uniqueness,
+                                            known: known, limit: 100)
+        let lexicalDone = ProcessInfo.processInfo.systemUptime
         try Task.checkCancellation()
         let hybrid = SemanticRanking.fuse(lexical: lexical, semantic: semantic)
         return Result(lexical: lexical, semantic: semantic, hybrid: hybrid,
             embedding: embedding, encodingSeconds: encoded-start,
-            rankingSeconds: ProcessInfo.processInfo.systemUptime-encoded)
+            rankingSeconds: ProcessInfo.processInfo.systemUptime-encoded,
+            semanticSeconds: scored-encoded, lexicalSeconds: lexicalDone-scored)
     }
 }
+

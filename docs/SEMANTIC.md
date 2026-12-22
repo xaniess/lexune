@@ -239,3 +239,45 @@ The existing shipping Explore view is intentionally unchanged; before
 activation independently validate qualitative relevance/abstention,
 cancellation and resource behavior, physical iPhone latency and memory,
 offline distribution/license notices and clearly labeled lexical fallback.
+
+
+## Measured experiment 007
+
+[Run 50272119089](https://github.com/xaniess/lexune/actions/runs/50272119089):
+the FP16 job passed all 34 native-text tokenizer and hybrid retrieval gates.
+The FP32 control job was cancelled, so the entire workflow was not green.
+The FP16/int8 native and Python float32 hybrid results had 99.4118% mean top-ten
+overlap and 90% minimum overlap. The native and reference hybrid covered-case
+Hit@5 (59.26%), Hit@10 (66.67%), MRR@10 (.3765) and example recall were unchanged.
+Minimum embedding cosine was .99998414. Median warm native query was 617.83 ms:
+27.59 ms encoder and 589.65 ms combined ranking on macOS CPU. Optimize indexing
+and lexical scoring before interpreting these timings as phone responsiveness.
+
+## Experiment 008: optimized lexical index and private iOS preview
+
+Cache an inverted token index once alongside the compact semantic index.
+Each posting packs the stable row offset and one headword flag, preserving
+the established lexical score, sense tie-break, and entry order. Compare
+each of the 34 exact native lexical top-100 sense/entry lists to the old
+full-scan Swift implementation, with unchanged hybrid gates and separate
+semantic, indexed lexical, and baseline lexical timings. Do not infer a
+speedup before CI reports it.
+
+A serialized search actor now connects the actual Explore view to the
+optional private semantic resources generated with
+`bash scripts/semantic/prepare_app_semantic.sh`. The iOS preflight on this
+experiment branch builds those assets against the same generated dictionary,
+validates the native retrieval probe, and exercises an actual phrase search
+and preference change in the app. It separately exercises forced lexical
+fallback via the debug UI suite. Exact word lookup bypasses the model.
+Missing/invalid model or index assets and failed predictions degrade to
+lexical ranking with an accurate method label. Cancellation is propagated
+through the actor and checked by indexing and scoring loops. Assets, reference
+vectors and evaluation fixtures are gitignored and only numeric benchmark
+reports and visual review attachments are uploaded. No public binary or
+model distribution is enabled.
+
+The UI is an explicitly labeled semantic preview. Relevance/abstention,
+rarity-aware semantic reranking, device performance/memory and license
+notices remain release decisions. The existing model uses CPU-only
+inference until measured device parity justifies a different compute unit.
