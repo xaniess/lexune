@@ -1,1 +1,1 @@
-Validate the native 3D Explore bookshelf: connected face projection, staged pull and turn, shelf bounds, Reduce Motion, swipe selection, selected-cover navigation and editorial screenshots.
+Recheck native bookshelf after first simulator return-to-shelf selection stalled: stable HStack hit regions, shelf-only animation, cached grain, repeat reverse-selection and swipe assertions.

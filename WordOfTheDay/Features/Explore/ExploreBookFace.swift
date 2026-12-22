@@ -87,7 +87,7 @@ struct ExploreBookFace: View {
                         .padding(.trailing, 4)
                 }
                 .overlay {
-                    BookMaterialTexture(color: binding.opacity(0.10), spacing: 4, isPaper: true)
+                    BookMaterialTexture(color: binding.opacity(0.10), isPaper: true)
                         .clipShape(RoundedRectangle(cornerRadius: 3))
                         .padding(.trailing, 4)
                 }
@@ -138,7 +138,7 @@ struct ExploreBookFace: View {
                         .clipShape(RoundedRectangle(cornerRadius: 3))
                 }
                 .overlay {
-                    BookMaterialTexture(color: .white.opacity(0.08), spacing: 3, isPaper: false)
+                    BookMaterialTexture(color: .white.opacity(0.08), isPaper: false)
                         .clipShape(RoundedRectangle(cornerRadius: 3))
                 }
             RoundedRectangle(cornerRadius: 3)
@@ -165,30 +165,34 @@ struct ExploreBookFace: View {
 }
 
 
-/// Subtle, deterministic grain that stays attached to the book surface.
-/// Drawn locally without image assets or per-frame random values.
+/// Fine, deterministic grain drawn from reusable surface paths. The
+/// perspective animation transforms the material rather than regenerating it.
 private struct BookMaterialTexture: View {
     let color: Color
-    let spacing: CGFloat
     let isPaper: Bool
 
-    var body: some View {
-        Canvas { context, size in
-            var grain = Path()
-            let columns = Int(size.width / spacing)
-            let rows = Int(size.height / spacing)
-            guard columns > 0, rows > 0 else { return }
-            for row in 0..<rows {
-                for column in 0..<columns {
-                    let seed = (row * 73 + column * 37 + row * column * 11) % 19
-                    let x = CGFloat(column) * spacing + CGFloat(seed % 3) * 0.6
-                    let y = CGFloat(row) * spacing + CGFloat(seed / 3) * 0.3
-                    grain.move(to: CGPoint(x: x, y: y))
-                    grain.addLine(to: CGPoint(x: x + (isPaper ? 0.8 : 0.35),
-                                               y: y + (isPaper ? 0.25 : 1.2)))
-                }
+    private static let paperGrain = grain(width: CGFloat(BookMotion.coverWidth), spacing: 4, paper: true)
+    private static let clothGrain = grain(width: CGFloat(BookMotion.spineWidth), spacing: 3, paper: false)
+
+    private static func grain(width: CGFloat, spacing: CGFloat, paper: Bool) -> Path {
+        var path = Path()
+        for row in 0..<Int(CGFloat(BookMotion.bookHeight) / spacing) {
+            for column in 0..<Int(width / spacing) {
+                let seed = (row * 73 + column * 37 + row * column * 11) % 19
+                let x = CGFloat(column) * spacing + CGFloat(seed % 3) * 0.6
+                let y = CGFloat(row) * spacing + CGFloat(seed / 3) * 0.3
+                path.move(to: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x + (paper ? 0.8 : 0.35),
+                                         y: y + (paper ? 0.25 : 1.2)))
             }
-            context.stroke(grain, with: .color(color), lineWidth: 0.5)
+        }
+        return path
+    }
+
+    var body: some View {
+        Canvas { context, _ in
+            context.stroke(isPaper ? Self.paperGrain : Self.clothGrain,
+                           with: .color(color), lineWidth: 0.5)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

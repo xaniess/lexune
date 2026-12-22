@@ -246,9 +246,12 @@ final class WordOfTheDayUITests: XCTestCase {
 
         let emotion = app.buttons["volume-emotion"]
         XCTAssertTrue(emotion.waitForExistence(timeout: 5))
+        XCTAssertTrue(emotion.isHittable)
+        capture("03c-explore-returned")
         emotion.tap()
         let emotionSelected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "The human heart"), object: selectedVolume)
         XCTAssertEqual(XCTWaiter.wait(for: [emotionSelected], timeout: 5), .completed)
+        capture("03d-explore-reselected")
 
         // The horizontal gesture changes selection without entering the reader.
         let start = emotion.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))

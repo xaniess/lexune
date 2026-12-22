@@ -290,3 +290,11 @@ physical page curl. The unit suite exercises the hinge, projection bounds,
 pull sequence, layout and motion preferences; the simulator smoke test
 exercises taps, swipes, reader navigation, and takes collapsed/selected shelf
 screenshots. Visual inspection and device testing remain necessary.
+
+Preflight 50525389256 compiled the app and passed all 226 Swift unit tests,
+including the projection geometry. The simulator verified first selection,
+cover-to-reader navigation, and selection preservation on return. It then
+stalled on the tap to select the preceding book. The follow-up keeps stable
+rectangular HStack buttons with decorative projections outside hit testing,
+isolates selection animation to the shelf, and caches surface grain paths.
+The reverse-selection and swipe checks remain required in the simulator test.

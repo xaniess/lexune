@@ -21,6 +21,7 @@ struct ExploreBookShelf: View {
             ShelfStrip(volumes: volumes, selectedIndex: selectedIndex,
                        viewport: Double(geometry.size.width), reduceMotion: reduceMotion,
                        position: position, onTap: tap)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.44), value: selectedIndex)
                 .contentShape(Rectangle())
                 .simultaneousGesture(DragGesture(minimumDistance: 14)
                     .updating($gestureActive) { _, active, _ in active = true }
@@ -61,10 +62,10 @@ struct ExploreBookShelf: View {
 
     private func select(_ index: Int) {
         guard volumes.indices.contains(index) else { resetDrag(); return }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.44)) {
-            selectedID = volumes[index].id
-            drag = 0
-        }
+        // Animate only the shelf. Animating the parent's title/navigation
+        // tree can leave the accessibility hierarchy in a transitional state.
+        selectedID = volumes[index].id
+        resetDrag()
     }
 }
 
@@ -87,32 +88,45 @@ private struct ShelfStrip: View, Animatable {
     var body: some View {
         let layout = BookMotion.shelfLayout(count: volumes.count, position: position,
                                            viewport: viewport, reduceMotion: reduceMotion)
-        ZStack(alignment: .topLeading) {
-            Color.clear
+        HStack(spacing: CGFloat(BookMotion.gap)) {
             ForEach(Array(volumes.enumerated()), id: \.element.id) { index, volume in
                 let pose = layout.poses[index]
                 let x = layout.origins[index] + layout.offset
-                // Only render nearby books. Keep extra slots on either side so
-                // they enter naturally while the shelf scrolls.
-                if x + pose.width > -BookMotion.spineWidth * 2,
-                   x < viewport + BookMotion.spineWidth * 2 {
-                    Button { onTap(index) } label: {
-                        ExploreBookFace(volume: volume, pose: pose)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(volume.title + ", " + volume.subtitle)
-                    .accessibilityHint(index == selectedIndex
-                        ? "Opens the volume for reading" : "Pulls the volume out of the shelf")
-                    .accessibilityIdentifier("volume-" + volume.id)
-                    .accessibilityAddTraits(index == selectedIndex ? [.isButton, .isSelected] : .isButton)
-                    .accessibilityHidden(x + pose.width <= 0 || x >= viewport)
-                    .offset(x: CGFloat(x))
-                    .zIndex(pose.pull)
+                let visible = x + pose.width > 0 && x < viewport
+                let nearby = x + pose.width > -BookMotion.spineWidth * 2
+                    && x < viewport + BookMotion.spineWidth * 2
+
+                // Keep a stable, ordinary rectangular button in the horizontal
+                // layout. The projected artwork is decorative and cannot steal
+                // a neighboring spine's taps or expand its accessibility frame.
+                Button { onTap(index) } label: {
+                    Color.clear
+                        .frame(width: CGFloat(pose.width), height: CGFloat(BookMotion.shelfHeight))
+                        .overlay {
+                            if nearby {
+                                ExploreBookFace(volume: volume, pose: pose)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(volume.title + ", " + volume.subtitle)
+                .accessibilityHint(index == selectedIndex
+                    ? "Opens the volume for reading" : "Pulls the volume out of the shelf")
+                .accessibilityIdentifier("volume-" + volume.id)
+                .accessibilityAddTraits(index == selectedIndex ? [.isButton, .isSelected] : .isButton)
+                .accessibilityHidden(!visible)
+                .allowsHitTesting(visible)
             }
         }
-        .frame(width: CGFloat(viewport), height: CGFloat(BookMotion.shelfHeight), alignment: .topLeading)
+        .fixedSize(horizontal: true, vertical: false)
+        .offset(x: CGFloat(layout.offset))
+        .frame(width: CGFloat(viewport), height: CGFloat(BookMotion.shelfHeight), alignment: .leading)
         .clipped()
+        // The animatable position above already supplies intermediate values.
+        // Do not start independent animations for projected faces/slot widths.
+        .transaction { $0.animation = nil; $0.disablesAnimations = true }
     }
 }
