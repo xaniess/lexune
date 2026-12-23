@@ -1,19 +1,15 @@
 import SwiftUI
 import LFWDesignSystem
 
-/// Two perpendicular faces with an expanding layout slot. A lightweight
-/// native prototype, not a physically rendered 3D book.
+/// Original lexūne cover and spine materials projected as two connected
+/// perpendicular faces. The shelf supplies a single rigid book pose.
 struct ExploreBookFace: View {
     let volume: ExploreVolume
-    let progress: Double
-    let reduceMotion: Bool
+    let pose: BookMotion.Pose
 
     private let crimson = Color(red: 138/255.0, green: 0, blue: 1/255.0)
     private let paper = Color(red: 0.98, green: 0.96, blue: 0.93)
-    private let height: CGFloat = 224
-    private let coverWidth: CGFloat = 154
-    private let spineWidth: CGFloat = 46
-    private var opening: Double { reduceMotion ? (progress >= 0.5 ? 1 : 0) : progress }
+    private let height = CGFloat(BookMotion.bookHeight)
 
     private var binding: Color {
         switch volume.id {
@@ -25,23 +21,49 @@ struct ExploreBookFace: View {
     }
 
     var body: some View {
-        ZStack {
-            cover
-                .frame(width: coverWidth, height: height)
-                .rotation3DEffect(.degrees(-90 * (1 - opening)),
-                                  axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                .opacity(opening)
-            spine
-                .frame(width: spineWidth, height: height)
-                .rotation3DEffect(.degrees(90 * opening),
-                                  axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                .opacity(1 - opening)
-        }
-        .frame(width: CGFloat(BookMotion.width(opening: progress)), height: height)
-        .clipped()
-        .contentShape(Rectangle())
-        .accessibilityHidden(true)
-        .shadow(color: .black.opacity(0.10 + 0.07 * opening), radius: 1 + 3 * CGFloat(opening), x: 1, y: 3)
+        // Each face uses the same projective camera. Its layout frame is
+        // independent of the projection and both share a precise hinge.
+        Color.clear
+            .frame(width: CGFloat(pose.width), height: CGFloat(BookMotion.shelfHeight))
+            .overlay(alignment: .topLeading) {
+                if pose.spine.visibleWidth > 0.15 {
+                    spine
+                        .overlay { RoundedRectangle(cornerRadius: 3).fill(.black.opacity(0.11 * pose.turn)) }
+                        .frame(width: CGFloat(pose.spine.width), height: height)
+                        .projectionEffect(projection(for: pose.spine))
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                if pose.front.visibleWidth > 0.15 {
+                    cover
+                        .overlay { RoundedRectangle(cornerRadius: 3).fill(.black.opacity(0.12 * (1 - pose.turn))) }
+                        .frame(width: CGFloat(pose.front.width), height: height)
+                        .projectionEffect(projection(for: pose.front))
+                }
+            }
+            .contentShape(Rectangle())
+            .accessibilityHidden(true)
+            .shadow(color: .black.opacity(0.11 + 0.09 * pose.pull),
+                    radius: 1 + 3 * CGFloat(pose.pull), x: 1, y: 3 + 2 * CGFloat(pose.pull))
+    }
+
+    /// SwiftUI's ProjectionTransform maps local (u,v) with one homogeneous
+    /// division. Compose the plane orientation and shared camera in that
+    /// transform so the spine/front stay attached throughout the turn.
+    private func projection(for face: BookMotion.Face) -> ProjectionTransform {
+        let d = face.denominator
+        let k = face.depthSlope
+        var matrix = ProjectionTransform()
+        matrix.m11 = CGFloat(face.dx + face.shiftX * k)
+        matrix.m12 = CGFloat(face.shiftY * k)
+        matrix.m13 = CGFloat(k)
+        matrix.m21 = 0
+        matrix.m22 = 1
+        matrix.m23 = 0
+        matrix.m31 = CGFloat(face.x + face.shiftX * d)
+        matrix.m32 = CGFloat(-BookMotion.bookHeight / 2 + face.shiftY * d)
+        matrix.m33 = CGFloat(d)
+        return matrix
     }
 
     private var cover: some View {
@@ -61,6 +83,11 @@ struct ExploreBookFace: View {
                 .overlay {
                     LinearGradient(colors: [.black.opacity(0.13), .clear, .white.opacity(0.28), .clear],
                                    startPoint: .leading, endPoint: .trailing)
+                        .clipShape(RoundedRectangle(cornerRadius: 3))
+                        .padding(.trailing, 4)
+                }
+                .overlay {
+                    BookMaterialTexture(color: binding.opacity(0.10), isPaper: true)
                         .clipShape(RoundedRectangle(cornerRadius: 3))
                         .padding(.trailing, 4)
                 }
@@ -110,6 +137,10 @@ struct ExploreBookFace: View {
                                    startPoint: .leading, endPoint: .trailing)
                         .clipShape(RoundedRectangle(cornerRadius: 3))
                 }
+                .overlay {
+                    BookMaterialTexture(color: .white.opacity(0.08), isPaper: false)
+                        .clipShape(RoundedRectangle(cornerRadius: 3))
+                }
             RoundedRectangle(cornerRadius: 3)
                 .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.8)
                 .padding(4)
@@ -118,6 +149,8 @@ struct ExploreBookFace: View {
                 Spacer()
                 Rectangle().fill(Color.white.opacity(0.45)).frame(height: 1)
             }.padding(9)
+        }
+        .overlay {
             Text(volume.title)
                 .font(LFWTypography.font(.uiBody, typeface: .newsreader, size: 13))
                 .lineLimit(1)
@@ -128,5 +161,40 @@ struct ExploreBookFace: View {
         .overlay(alignment: .leading) {
             Rectangle().fill(Color.black.opacity(0.13)).frame(width: 3)
         }
+    }
+}
+
+
+/// Fine, deterministic grain drawn from reusable surface paths. The
+/// perspective animation transforms the material rather than regenerating it.
+private struct BookMaterialTexture: View {
+    let color: Color
+    let isPaper: Bool
+
+    private static let paperGrain = grain(width: CGFloat(BookMotion.coverWidth), spacing: 4, paper: true)
+    private static let clothGrain = grain(width: CGFloat(BookMotion.spineWidth), spacing: 3, paper: false)
+
+    private static func grain(width: CGFloat, spacing: CGFloat, paper: Bool) -> Path {
+        var path = Path()
+        for row in 0..<Int(CGFloat(BookMotion.bookHeight) / spacing) {
+            for column in 0..<Int(width / spacing) {
+                let seed = (row * 73 + column * 37 + row * column * 11) % 19
+                let x = CGFloat(column) * spacing + CGFloat(seed % 3) * 0.6
+                let y = CGFloat(row) * spacing + CGFloat(seed / 3) * 0.3
+                path.move(to: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x + (paper ? 0.8 : 0.35),
+                                         y: y + (paper ? 0.25 : 1.2)))
+            }
+        }
+        return path
+    }
+
+    var body: some View {
+        Canvas { context, _ in
+            context.stroke(isPaper ? Self.paperGrain : Self.clothGrain,
+                           with: .color(color), lineWidth: 0.5)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

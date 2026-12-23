@@ -1,2 +1,1 @@
-Preflight request 003
-Public-source cleanup: verify local-only database generation, credential scan, and previously green editorial UI after publication changes.
+Recheck horizontal shelf pans with native directional UIKit arbitration on iOS 18+, stable viewport coordinates, left/right swipe and vertical-scroll regressions.
