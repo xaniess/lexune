@@ -80,11 +80,22 @@ final class BookMotionTests: XCTestCase {
         }
     }
 
+    func testShelfPanDirectionRejectsVerticalDiagonalAndStationaryTouches() {
+        XCTAssertTrue(BookMotion.isHorizontalPan(x: -95, y: 0))
+        XCTAssertTrue(BookMotion.isHorizontalPan(x: 95, y: 35))
+        XCTAssertFalse(BookMotion.isHorizontalPan(x: 0, y: 0))
+        XCTAssertFalse(BookMotion.isHorizontalPan(x: 25, y: -95))
+        XCTAssertFalse(BookMotion.isHorizontalPan(x: 50, y: 50))
+        XCTAssertFalse(BookMotion.isHorizontalPan(x: 13, y: 10))
+    }
+
     func testGestureBoundariesAndThresholds() {
         XCTAssertEqual(BookMotion.target(index: 0, translation: 90, predicted: 180, count: 5), 0)
         XCTAssertEqual(BookMotion.target(index: 4, translation: -90, predicted: -180, count: 5), 4)
         XCTAssertEqual(BookMotion.target(index: 2, translation: -5, predicted: -100, count: 5), 2)
         XCTAssertEqual(BookMotion.target(index: 2, translation: -25, predicted: -80, count: 5), 3)
+        XCTAssertEqual(BookMotion.target(index: 2, translation: 95, predicted: 95, count: 5), 1)
+        XCTAssertEqual(BookMotion.target(index: 2, translation: -95, predicted: -95, count: 5), 3)
         XCTAssertEqual(BookMotion.shelfPosition(index: 0, translation: 80, count: 5), 0)
     }
 }

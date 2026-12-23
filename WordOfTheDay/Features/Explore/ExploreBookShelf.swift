@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// A horizontally browsable library. Swipe between volumes, tap a spine to
 /// pull it out, then tap the exposed cover to read the selected volume.
@@ -7,7 +8,8 @@ struct ExploreBookShelf: View {
     @Binding var selectedID: String
     let onOpen: (ExploreVolume) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @GestureState private var gestureActive = false
+    @GestureState private var legacyGestureActive = false
+    @State private var panning = false
     @State private var drag: CGFloat = 0
 
     private var selectedIndex: Int {
@@ -15,6 +17,11 @@ struct ExploreBookShelf: View {
     }
 
     var body: some View {
+        interactiveShelf
+            .sensoryFeedback(.selection, trigger: selectedID)
+    }
+
+    private var shelf: some View {
         GeometryReader { geometry in
             let position = BookMotion.shelfPosition(index: selectedIndex,
                 translation: reduceMotion ? 0 : Double(drag), count: volumes.count)
@@ -22,33 +29,62 @@ struct ExploreBookShelf: View {
                        viewport: Double(geometry.size.width), reduceMotion: reduceMotion,
                        position: position, onTap: tap)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.44), value: selectedIndex)
-                .contentShape(Rectangle())
-                .simultaneousGesture(DragGesture(minimumDistance: 14)
-                    .updating($gestureActive) { _, active, _ in active = true }
-                    .onChanged { value in
-                        guard abs(value.translation.width) > abs(value.translation.height) * 1.3 else {
-                            drag = 0
-                            return
-                        }
-                        drag = max(-112, min(112, value.translation.width))
+        }
+        .frame(height: CGFloat(BookMotion.shelfHeight))
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var interactiveShelf: some View {
+        if #available(iOS 18.0, *) {
+            // Recognize on the stationary viewport, not the moving books.
+            // The native pan resolves direction before claiming the touch from
+            // the enclosing vertical scroll view.
+            shelf.gesture(ShelfHorizontalPan(
+                onChange: { x in
+                    panning = true
+                    drag = max(-112, min(112, x))
+                },
+                onEnd: { x, velocity in
+                    // UIKit reports points/second; give short flicks a small
+                    // velocity projection, while long drags use actual travel.
+                    let predicted = Double(x) + Double(velocity) * 0.12
+                    select(BookMotion.target(index: selectedIndex, translation: Double(x),
+                        predicted: predicted, count: volumes.count))
+                    panning = false
+                },
+                onCancel: {
+                    panning = false
+                    resetDrag()
+                }
+            ))
+        } else {
+            // Keep iOS 17 support. The older SwiftUI gesture path uses a
+            // stationary global coordinate space as well.
+            shelf.simultaneousGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global)
+                .updating($legacyGestureActive) { _, active, _ in active = true }
+                .onChanged { value in
+                    guard BookMotion.isHorizontalPan(x: Double(value.translation.width),
+                                                     y: Double(value.translation.height)) else {
+                        drag = 0
+                        return
                     }
-                    .onEnded { value in
-                        let x = value.translation.width, y = value.translation.height
-                        guard abs(x) > abs(y) * 1.3 else { resetDrag(); return }
-                        select(BookMotion.target(index: selectedIndex, translation: Double(x),
-                            predicted: Double(value.predictedEndTranslation.width), count: volumes.count))
-                    })
-                .onChange(of: gestureActive) { _, active in
-                    // Also clean up a gesture that the parent ScrollView cancels.
+                    drag = max(-112, min(112, value.translation.width))
+                }
+                .onEnded { value in
+                    let x = Double(value.translation.width), y = Double(value.translation.height)
+                    guard BookMotion.isHorizontalPan(x: x, y: y) else { resetDrag(); return }
+                    select(BookMotion.target(index: selectedIndex, translation: x,
+                        predicted: Double(value.predictedEndTranslation.width), count: volumes.count))
+                })
+                .onChange(of: legacyGestureActive) { _, active in
                     if !active && drag != 0 { resetDrag() }
                 }
         }
-        .frame(height: CGFloat(BookMotion.shelfHeight))
-        .sensoryFeedback(.selection, trigger: selectedID)
     }
 
     private func tap(_ index: Int) {
-        guard volumes.indices.contains(index), abs(drag) < 1 else { return }
+        guard volumes.indices.contains(index), !panning, abs(drag) < 1 else { return }
         if volumes[index].id == selectedID {
             onOpen(volumes[index])
         } else {
@@ -66,6 +102,64 @@ struct ExploreBookShelf: View {
         // tree can leave the accessibility hierarchy in a transitional state.
         selectedID = volumes[index].id
         resetDrag()
+    }
+}
+
+/// UIKit arbitrates the direction *before* either the shelf or the containing
+/// ScrollView begins moving. A SwiftUI simultaneous DragGesture can be
+/// cancelled by the scroll view before its onEnded callback is delivered.
+@available(iOS 18.0, *)
+private struct ShelfHorizontalPan: UIGestureRecognizerRepresentable {
+    let onChange: (CGFloat) -> Void
+    let onEnd: (CGFloat, CGFloat) -> Void
+    let onCancel: () -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.maximumNumberOfTouches = 1
+        pan.cancelsTouchesInView = true
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        // Window-space travel stays stable while the shelf changes geometry.
+        let x = pan.translation(in: nil).x
+        switch pan.state {
+        case .began, .changed:
+            onChange(x)
+        case .ended:
+            onEnd(x, pan.velocity(in: nil).x)
+        case .cancelled, .failed:
+            onCancel()
+        default:
+            break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+            let translation = pan.translation(in: nil)
+            // Some first recognition callbacks report zero translation;
+            // velocity still gives the intended initial direction.
+            let direction = hypot(translation.x, translation.y) > 1
+                ? translation : pan.velocity(in: nil)
+            return BookMotion.isHorizontalPan(x: Double(direction.x), y: Double(direction.y))
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            // Resolve this shelf's direction before a competing scroll pan.
+            // Vertical and diagonal gestures fail immediately, releasing the
+            // scroll view. Do not change any navigation or button recognizers.
+            guard let scroll = otherGestureRecognizer.view as? UIScrollView else { return false }
+            return otherGestureRecognizer === scroll.panGestureRecognizer
+        }
     }
 }
 

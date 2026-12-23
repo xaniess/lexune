@@ -258,9 +258,16 @@ final class WordOfTheDayUITests: XCTestCase {
         start.press(forDuration: 0.12, thenDragTo: start.withOffset(CGVector(dx: -95, dy: 0)))
         let swiped = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Of affection"), object: selectedVolume)
         XCTAssertEqual(XCTWaiter.wait(for: [swiped], timeout: 5), .completed)
-        emotion.tap()
+        capture("03e-explore-swiped-left")
+
+        // Reverse with a real right swipe, rather than a tap; verify that a
+        // pan never opens the currently exposed cover.
+        XCTAssertTrue(affection.isHittable)
+        let reverse = affection.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5))
+        reverse.press(forDuration: 0.12, thenDragTo: reverse.withOffset(CGVector(dx: 95, dy: 0)))
         let returned = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "The human heart"), object: selectedVolume)
         XCTAssertEqual(XCTWaiter.wait(for: [returned], timeout: 5), .completed)
+        capture("03f-explore-swiped-right")
 
         let open = app.buttons["Open volume"]
         scrollToElement(open, in: app, maxSwipes: 3)
@@ -291,6 +298,34 @@ final class WordOfTheDayUITests: XCTestCase {
         capture("05-settings")
     }
 
+    func test_bookshelfVerticalScroll() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launch()
+        let explore = app.tabBars.buttons["Explore"]
+        XCTAssertTrue(explore.waitForExistence(timeout: 10))
+        explore.tap()
+        let selected = app.staticTexts["selected-volume-title"]
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        XCTAssertEqual(selected.label, "The human heart")
+
+        // Expand the volume list so the parent has ample vertical content.
+        let allVolumes = app.descendants(matching: .any).matching(identifier: "All volumes").firstMatch
+        scrollToElement(allVolumes, in: app, maxSwipes: 3)
+        XCTAssertTrue(allVolumes.isHittable)
+        allVolumes.tap()
+        let book = app.buttons["volume-emotion"]
+        for _ in 0..<3 where !book.isHittable { app.swipeDown() }
+        XCTAssertTrue(book.isHittable)
+        let initialY = book.frame.minY
+        let start = book.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.12, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -145)))
+        XCTAssertLessThan(book.frame.minY, initialY - 40, "Vertical drag on a cover must scroll Explore")
+        for _ in 0..<3 where !selected.isHittable { app.swipeDown() }
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        XCTAssertEqual(selected.label, "The human heart", "Vertical scroll must not change the selected book")
+        XCTAssertFalse(app.navigationBars["The human heart"].exists, "Vertical scroll must not open the reader")
+    }
+
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -305,4 +340,3 @@ final class WordOfTheDayUITests: XCTestCase {
         }
     }
 }
-

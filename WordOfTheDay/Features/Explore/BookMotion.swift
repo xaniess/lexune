@@ -132,6 +132,11 @@ enum BookMotion {
         return ShelfLayout(poses: poses, origins: origins, offset: -scroll, totalWidth: total)
     }
 
+    /// Lock the shelf only for a clearly horizontal initial motion.
+    static func isHorizontalPan(x: Double, y: Double) -> Bool {
+        abs(x) > abs(y) * 1.3
+    }
+
     static func target(index: Int, translation: Double, predicted: Double, count: Int) -> Int {
         let distance = abs(translation) >= 38 ? translation : predicted
         guard abs(translation) >= 18, abs(distance) >= 38 else { return index }

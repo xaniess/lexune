@@ -1,1 +1,1 @@
-Recheck native bookshelf after first simulator return-to-shelf selection stalled: stable HStack hit regions, shelf-only animation, cached grain, repeat reverse-selection and swipe assertions.
+Recheck horizontal shelf pans with native directional UIKit arbitration on iOS 18+, stable viewport coordinates, left/right swipe and vertical-scroll regressions.

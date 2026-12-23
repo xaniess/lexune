@@ -298,3 +298,15 @@ stalled on the tap to select the preceding book. The follow-up keeps stable
 rectangular HStack buttons with decorative projections outside hit testing,
 isolates selection animation to the shelf, and caches surface grain paths.
 The reverse-selection and swipe checks remain required in the simulator test.
+
+Preflight 50963207951 passed the 226 unit tests, the cover-to-reader
+round trip, and reverse tap selection. It then failed the horizontal swipe
+assertion. The next revision replaces the iOS 18+ simultaneous SwiftUI drag
+with a native directional pan attached to the stationary shelf viewport.
+The recognizer rejects vertical/diagonal gestures before claiming a touch,
+gives a competing scroll pan priority after rejection, and applies the same
+selection threshold and animated geometry on horizontal swipes. iOS 17
+retains the SwiftUI fallback using stable global coordinates. The new
+preflight exercises both swipe directions and vertical scrolling initiated
+on the book cover. Native recognition and iOS 17 fallback remain unverified
+until the respective simulator/device tests run.
