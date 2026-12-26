@@ -9,7 +9,9 @@ on:
   push:
     branches:
       - feat/crimson-editorial
+      - feat/bookshelf-motion
       - experiment/semantic-retrieval
+      - feat/device-preview
     paths:
       - '.github/preflight-request.txt'
 
@@ -79,11 +81,11 @@ jobs:
         run: bash scripts/fetch_fonts.sh
 
       - uses: actions/setup-python@v5
-        if: github.ref_name == 'experiment/semantic-retrieval'
+        if: (github.ref_name == 'experiment/semantic-retrieval' || github.ref_name == 'feat/device-preview')
         with:
           python-version: '3.11'
       - name: Generate and benchmark private semantic assets
-        if: github.ref_name == 'experiment/semantic-retrieval'
+        if: (github.ref_name == 'experiment/semantic-retrieval' || github.ref_name == 'feat/device-preview')
         run: bash scripts/semantic/prepare_app_semantic.sh
 
       - name: Generate Xcode project
@@ -103,7 +105,8 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG CI"
 
-      - name: Run unit tests
+      - name: Boot one iPhone simulator
+        timeout-minutes: 7
         run: |
           set -euo pipefail
           DEST=$(python3 <<'PY'
@@ -122,32 +125,43 @@ jobs:
           PY
           )
           echo "LEXUNE_SIM_DEST=$DEST" >> "$GITHUB_ENV"
+          UDID="${DEST##*,id=}"
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Run unit tests
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
           # Retry flaky tests (e.g. the simulator's intermittent "Failed to
           # terminate" on app relaunch) instead of failing the whole run. A
           # genuinely broken test still fails after all iterations.
           xcodebuild test-without-building \
             -scheme WordOfTheDay \
-            -destination "$DEST" \
+            -destination "$LEXUNE_SIM_DEST" \
             -only-testing:WordOfTheDayTests \
+            -parallel-testing-enabled NO \
             -retry-tests-on-failure \
             -test-iterations 3 \
             CODE_SIGNING_ALLOWED=NO
 
 
       - name: Capture editorial simulator screens
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           xcodebuild test-without-building \
             -scheme WordOfTheDay \
             -destination "$LEXUNE_SIM_DEST" \
             -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_editorialScreenshots \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_bookshelfVerticalScroll \
             -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_heartAndCollectionFiling \
             -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/lexune-visual.xcresult" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Verify native meaning search in an asset-enabled iOS simulator
-        if: github.ref_name == 'experiment/semantic-retrieval'
+        timeout-minutes: 10
+        if: (github.ref_name == 'experiment/semantic-retrieval' || github.ref_name == 'feat/device-preview')
         run: |
           set -euo pipefail
           xcodebuild test-without-building \
@@ -158,8 +172,13 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/lexune-semantic-visual.xcresult" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Compile and validate the device preview (no public IPA upload)
+        if: github.ref_name == 'feat/device-preview'
+        timeout-minutes: 15
+        run: bash scripts/package_device_preview.sh "$RUNNER_TEMP/lexune-device"
+
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref_name == 'experiment/semantic-retrieval'
+        if: always() && (github.ref_name == 'experiment/semantic-retrieval' || github.ref_name == 'feat/device-preview')
         with:
           name: semantic-native-app-metrics
           path: build/semantic-app-metrics.json
@@ -188,4 +207,3 @@ jobs:
           path: ${{ runner.temp }}/lexune-visual
           if-no-files-found: warn
           retention-days: 7
-

@@ -1,1 +1,1 @@
-Experiment 008: benchmark indexed lexical ranking with exact baseline rank/sense parity, generate ephemeral FP16/int8 semantic resources, compile and verify the actual iOS Explore hybrid path and lexical fallback.
+Combined private-device preview: verified native bookshelf + optimized offline semantic search; boot a single simulator, exercise lexical and actual semantic UI and validate an ephemeral device IPA.

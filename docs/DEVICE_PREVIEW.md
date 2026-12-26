@@ -1,0 +1,56 @@
+# Device preview (0.0.5 development build)
+
+The integration branch combines the validated native bookshelf motion
+(commit 5a4f30b, iOS preflight 51259623606) with the semantic retrieval
+experiment (commit 70b0468, benchmark 50963926255). This is not a public
+release or signed IPA.
+
+## Validation gates
+
+- Dictionary generation, coverage and deterministic corpus check.
+- Native benchmark: exact lexical rank/sense parity on all 34 cases and
+  unchanged hybrid numerical gates. Experiment 008 measured 52.47 ms
+  median warm query on macOS CPU, versus 617.83 ms in experiment 007;
+  this is not a phone latency measurement.
+- Complete native unit suite; real left/right swipes, vertical scroll,
+  tap/reader/back navigation, collections and lexical fallback UI.
+- Asset-enabled UI: swipe to a book, open it and verify hybrid retrieval;
+  search for a phrase and change uniqueness without falling back silently.
+- Release device compilation, asset presence and byte parity checks,
+  widget exclusion, ad-hoc packaging and IPA archive integrity.
+  No device binary or generated model/dictionary asset is uploaded by
+  public CI. The private repository-only manual device workflow may retain
+  the resulting development IPA for seven days.
+
+## Build a personal test IPA locally (macOS)
+
+Use a clean checkout of this branch with Xcode 26, XcodeGen, and Python 3.11
+and 3.12 installed. From the repository root:
+
+```bash
+# Use Python 3.12 for dictionary generation.
+python3 --version
+bash scripts/lexicon/prepare_app_dictionary.sh
+.venv/bin/python scripts/lexicon/check_vocabulary_coverage.py --database build/lexicon.sqlite
+bash scripts/fetch_fonts.sh
+bash scripts/check_appgroup_sync.sh
+python3 scripts/generate_app_icon.py
+
+# Use Python 3.11 for Core ML conversion (make python3 resolve to 3.11).
+python3 --version
+bash scripts/semantic/prepare_app_semantic.sh
+xcodegen generate
+bash scripts/package_device_preview.sh "$PWD/build/device-preview"
+```
+
+The IPA is a locally packaged **ad-hoc signed** archive, not an installable
+Apple-signed application. Sign using your own authorized development or
+sideload provisioning, preserving compatible bundle and App Group
+identifiers for the app and its widget. Alternatively open the generated
+Xcode project, configure personal device signing (see project.local.yml.example),
+then select the physical iPhone and run. Never commit signing credentials.
+
+Before a public release, finish the data-license review including the
+derived dictionary, model, and all required notices. See PUBLICATION.md and
+SEMANTIC.md. Physical-device performance, widget refresh and entitlements
+are not verified by simulator/device compilation alone.
