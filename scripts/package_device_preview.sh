@@ -34,6 +34,7 @@ done
 diff -qr "$RES/MiniLM.mlpackage" "$APP/SemanticResources/MiniLM.mlpackage"
 test ! -e "$WIDGET/lexicon.sqlite"
 test ! -e "$WIDGET/SemanticResources"
+python3 scripts/verify_release_assets.py --app "$APP"
 # The signing tool must re-sign both app and widget with a matching App Group.
 codesign --force --sign - --entitlements WordWidget/WordWidget.entitlements "$WIDGET"
 codesign --force --sign - --entitlements WordOfTheDay/App/WordOfTheDay.entitlements "$APP"

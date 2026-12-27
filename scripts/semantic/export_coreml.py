@@ -138,7 +138,7 @@ def main():
     model_path = out / "MiniLM.mlpackage"
     converted.author = "Sentence Transformers contributors; conversion by lūtera"
     converted.license = "Apache-2.0; see upstream model card and license"
-    converted.short_description = "96-token MiniLM mean-pooled normalized sentence encoder"
+    converted.short_description = "Modified by lūtera: 96-token MiniLM mean-pooled normalized Core ML sentence encoder"
     converted.save(str(model_path))
     model_bytes = sum(p.stat().st_size for p in model_path.rglob("*") if p.is_file())
     (out / "fixtures.json").write_text(json.dumps(fixtures), encoding="utf-8")

@@ -2,8 +2,8 @@
 
 The integration branch combines the validated native bookshelf motion
 (commit 5a4f30b, iOS preflight 51259623606) with the semantic retrieval
-experiment (commit 70b0468, benchmark 50963926255). This is not a public
-release or signed IPA.
+experiment (commit 70b0468, benchmark 50963926255). This is not an App Store
+release or Apple-signed IPA.
 
 ## Validation gates
 
@@ -18,9 +18,11 @@ release or signed IPA.
   search for a phrase and change uniqueness without falling back silently.
 - Release device compilation, asset presence and byte parity checks,
   widget exclusion, ad-hoc packaging and IPA archive integrity.
-  No device binary or generated model/dictionary asset is uploaded by
-  public CI. The private repository-only manual device workflow may retain
-  the resulting development IPA for seven days.
+  Package verification also requires the exact reviewed license bundle, font
+  digests, model revision and dictionary/index notice. Passing combined
+  preflight may publish the extractable preview IPA for seven days in public
+  CI. No private repository is required. The packaging-only manual workflow
+  remains private-artifact-only.
 
 ## Build a personal test IPA locally (macOS)
 
@@ -50,7 +52,8 @@ identifiers for the app and its widget. Alternatively open the generated
 Xcode project, configure personal device signing (see project.local.yml.example),
 then select the physical iPhone and run. Never commit signing credentials.
 
-Before a public release, finish the data-license review including the
-derived dictionary, model, and all required notices. See PUBLICATION.md and
-SEMANTIC.md. Physical-device performance, widget refresh and entitlements
-are not verified by simulator/device compilation alone.
+The completed source-license review is documented in PUBLICATION.md; the
+preview package still needs to pass the combined native gate before upload.
+App Store terms/DRM and signing require separate review. Physical-device
+performance, widget refresh and entitlements are not verified by compilation
+alone.

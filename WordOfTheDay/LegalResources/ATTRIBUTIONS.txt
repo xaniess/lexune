@@ -1,0 +1,40 @@
+LEXŪNE — licenses and acknowledgements
+Reviewed 27 December 2026. See the accompanying complete license texts.
+
+APP CODE
+Lexūne is based on A New Word Every Day by Luke F. Walton (MIT).
+https://github.com/lukefwalton/a-new-word-every-day
+The application and vendored LFWDesignSystem source use the root MIT license.
+FSRS-6 review scheduling is adapted from py-fsrs v6.3.1, copyright Open Spaced Repetition (MIT); the Swift implementation is a port.
+https://github.com/open-spaced-repetition/py-fsrs/tree/v6.3.1
+The bundled upstream notice is retained unchanged. No Python training or conversion library is linked into the iOS app.
+
+VOCABULARY / DATABASE
+The inherited English seed corpus is CC0 1.0 as stated in UPSTREAM-NOTICE.txt.
+Japanese headwords, readings and JLPT levels are adapted from Jonathan Waller's freely shared JLPT resources via Jamie Sinclair's open-anki-jlpt-decks (MIT). Waller's sharing page grants commercial and noncommercial use with credit under CC BY (version unspecified on that page); the upstream app cites CC BY 4.0. English Japanese definitions are from the upstream app; retain its provenance. JLPT levels are community estimates, not official endorsement.
+https://www.tanos.co.uk/jlpt/sharing/
+https://github.com/jamsinclair/open-anki-jlpt-decks
+
+Open English WordNet 2025, copyright The Open English WordNet Team (2019–present); incorporates Princeton WordNet 3.1, copyright 2011 Princeton University.
+https://github.com/globalwordnet/english-wordnet/tree/2025-edition
+CC BY 4.0 plus the underlying Princeton WordNet license. Both full upstream texts are bundled. Lexūne selects headwords and senses, maps IDs and parts of speech, constructs sense relationships and stores the transformed data in SQLite. No endorsement is implied.
+
+Frequency estimates use wordfreq 3.1.1, copyright 2022 Robyn Speer; code Apache 2.0, frequency data CC BY-SA 4.0 with upstream source-specific attribution. The 2023 release-era source is ca7055b667b6fc43a225ab291cc99799bb760db5 (pyproject version 3.1.1).
+https://github.com/rspeer/wordfreq/tree/ca7055b667b6fc43a225ab291cc99799bb760db5
+https://pypi.org/project/wordfreq/3.1.1/
+https://doi.org/10.5281/zenodo.7199437
+Credits include Google Books Ngram Viewer, Google Books Syntactic Ngrams, the Leeds Internet Corpus, Wikipedia, ParaCrawl, OPUS/OpenSubtitles 2018, and SUBTLEX (Marc Brysbaert, Boris New, and the authors listed in WORDFREQ-CREDITS.txt). SUBTLEX data is freely available at http://crr.ugent.be/programs-data/subtitle-frequencies. The complete release-era notice and bibliography are bundled. Lexūne extracts measured Zipf values, selects and tiers candidates, and annotates seed entries; raw text corpora and wordfreq code are not shipped.
+
+Lexūne licenses its own database arrangement, selection and adaptations in lexicon.sqlite and any generated candidate/frequency exports, and its dictionary-derived semantic index (index.json, vectors.int8 and scales.f32), under CC BY-SA 4.0, to the extent it holds applicable rights. Original individual source materials retain their respective CC0, CC BY, WordNet, CC BY-SA and other upstream terms; this does not impose a new license on public-domain material or on independent app code. Recipients may extract, reuse, redisclose and adapt the database and index subject to those terms with no additional restrictions imposed by Lexūne. The public preview IPA is an unencrypted ZIP archive, not an App Store DRM package.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+SEMANTIC MODEL (where included)
+Sentence Transformers all-MiniLM-L6-v2, Apache 2.0, pinned revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41. Credit the sentence-transformers contributors; the base model is nreimers/MiniLM-L6-H384-uncased (MIT), itself derived from Microsoft MiniLM-L12-H384-uncased (MIT). Retain Microsoft copyright and Apache license; the model card lists its lineage. Lexūne converts the encoder to a fixed 96-token Core ML representation with FP16 weights and finite attention mask, and exports its WordPiece vocabulary to JSON. The model and vocabulary keep Apache 2.0 / upstream MIT notices; the dictionary-derived index is separately licensed as described above. Training datasets and reference embeddings are not distributed.
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+https://huggingface.co/nreimers/MiniLM-L6-H384-uncased
+https://huggingface.co/microsoft/MiniLM-L12-H384-uncased
+https://github.com/microsoft/unilm
+https://www.apache.org/licenses/LICENSE-2.0
+
+FONTS
+Seven unmodified variable fonts remain under SIL OFL 1.1. The individual copyright and Reserved Font Name notices are included in their named OFL files. The adjacent manifest records exact pinned upstream commits and Git blob hashes. Fonts are not sold separately.

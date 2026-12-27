@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Optional private development assets. The input database MUST be the same
-# generated snapshot bundled by prepare_app_dictionary.sh. No asset publishing.
+# Optional locally generated semantic assets. The input database MUST be the same
+# generated snapshot bundled by prepare_app_dictionary.sh. Distribution requires the reviewed package gate.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 test -s build/lexicon.sqlite
@@ -32,6 +32,4 @@ cp -R "$OUT/MiniLM.mlpackage" "$DEST/"
 for item in vocabulary.json index.json vectors.int8 scales.f32; do
   cp "$OUT/$item" "$DEST/"
 done
-printf '%s\n' "MiniLM revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41" \
-  "Upstream model: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" \
-  "Private development experiment; review complete model and dictionary notices before distribution." > "$DEST/SEMANTIC-NOTICE.txt"
+cp WordOfTheDay/LegalResources/SEMANTIC-NOTICE.txt "$DEST/SEMANTIC-NOTICE.txt"

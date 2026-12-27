@@ -41,6 +41,9 @@ targets:
       - path: WordOfTheDay/Shared
       - path: WordOfTheDay/Resources
         buildPhase: resources    # words.json + bundled OFL fonts + OFL.txt
+      - path: WordOfTheDay/LegalResources
+        type: folder
+        buildPhase: resources
       - path: WordOfTheDay/LexiconResources/lexicon.sqlite
         buildPhase: resources
         optional: true
@@ -84,6 +87,9 @@ targets:
         buildPhase: resources    # the widget bundles its own copy of words.json + fonts
         excludes:
           - PrivacyInfo.xcprivacy   # the widget ships WordWidget/PrivacyInfo.xcprivacy instead
+      - path: WordOfTheDay/LegalResources
+        type: folder
+        buildPhase: resources
     entitlements:
       path: WordWidget/WordWidget.entitlements
       properties:

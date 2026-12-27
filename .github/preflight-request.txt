@@ -1,1 +1,1 @@
-Combined private-device preview: verified native bookshelf + optimized offline semantic search; boot a single simulator, exercise lexical and actual semantic UI and validate an ephemeral device IPA.
+Combined 0.0.5 preflight: exact upstream notices, CC BY-SA derived-data scope, pinned font blobs, readable in-app licenses, verified and extractable IPA upload only after all native gates pass.

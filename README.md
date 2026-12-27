@@ -61,10 +61,11 @@ The app and widget must share the same registered App Group.
 
 Public CI runs simulator tests and exports visual-review screenshots. The
 generated dictionary stays on the runner. The device workflow can validate
-compilation and packaging, but public IPA downloads are paused pending data
-licensing review. See [device preview](docs/DEVICE_PREVIEW.md) for local or
-private development builds with semantic resources. No signed device release
-is currently provided.
+compilation and packaging. The combined device-preview preflight may publish
+an extractable, ad-hoc-signed preview IPA only after its tests and bundled
+license verification pass. See [device preview](docs/DEVICE_PREVIEW.md) and
+[publication review](docs/PUBLICATION.md). No Apple-signed device release is
+currently provided.
 
 ## Roadmap
 
@@ -81,7 +82,8 @@ by Luke F. Walton (MIT). Preserve its copyright and attribution.
 
 Application source is covered by [LICENSE](LICENSE). Vocabulary, fonts and
 other third-party resources have separate terms; see [NOTICE](NOTICE),
-[the dictionary notice](WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt)
+[the dictionary notice](WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt),
+[full bundled credits](WordOfTheDay/LegalResources/ATTRIBUTIONS.txt)
 and [publication status](docs/PUBLICATION.md). Public source visibility is
 not a blanket license for every generated data artifact.
 

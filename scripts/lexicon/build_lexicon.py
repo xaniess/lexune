@@ -56,7 +56,7 @@ SOURCES = [
      "https://github.com/lukefwalton/a-new-word-every-day", "See upstream NOTICE",
      "Luke F. Walton; preserve upstream notices"),
     ("seed-ja-jlpt", "JLPT vocabulary data via open-anki-jlpt-decks",
-     "https://github.com/jamsinclair/open-anki-jlpt-decks", "CC-BY-4.0",
+     "https://github.com/jamsinclair/open-anki-jlpt-decks", "CC BY (version not specified by original sharing page; upstream cites 4.0)",
      "Jonathan Waller (tanos.co.uk), via jamsinclair/open-anki-jlpt-decks"),
 ]
 

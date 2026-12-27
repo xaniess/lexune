@@ -281,3 +281,15 @@ The UI is an explicitly labeled semantic preview. Relevance/abstention,
 rarity-aware semantic reranking, device performance/memory and license
 notices remain release decisions. The existing model uses CPU-only
 inference until measured device parity justifies a different compute unit.
+
+## Distribution review (2026-12-27)
+
+The pinned model's Apache 2.0 grant and underlying MIT notices are recorded
+alongside the full WordNet and wordfreq data notices. The Core ML package and
+tokenizer retain upstream terms; the generated dictionary-derived index is
+licensed CC BY-SA 4.0 for Lexūne's own applicable rights, preserving original
+constituent licenses. The public preview's unencrypted IPA can be published
+only after the integrated preflight and package/notice validation pass.
+This supersedes the earlier experiments' no-public-assets decision for that
+specific distribution path, not for App Store release or other model/data
+revisions. See PUBLICATION.md and LegalResources/ATTRIBUTIONS.txt.

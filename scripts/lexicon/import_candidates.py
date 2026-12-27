@@ -64,7 +64,7 @@ def import_candidates(database, candidates, wordnet):
             conn.execute("INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?)",
                 (FREQUENCY_SOURCE, "wordfreq 3.1.1",
                  "https://github.com/rspeer/wordfreq", "See upstream NOTICE; includes CC-BY-SA-4.0 data",
-                 "Robyn Speer and upstream data contributors; https://github.com/rspeer/wordfreq/blob/master/NOTICE.md"))
+                 "Robyn Speer and upstream data contributors; https://github.com/rspeer/wordfreq/blob/ca7055b667b6fc43a225ab291cc99799bb760db5/NOTICE.md"))
             existing = {word.casefold() for (word,) in conn.execute(
                 "SELECT headword FROM entries WHERE language='en'")}
             existing_ids = {i for (i,) in conn.execute("SELECT id FROM entries")}

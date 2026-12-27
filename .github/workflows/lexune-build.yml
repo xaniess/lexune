@@ -22,6 +22,10 @@ jobs:
         run: bash scripts/select_xcode26.sh
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Verify reviewed license bundle
+        run: |
+          python3 -m unittest discover -s scripts -p test_verify_release_assets.py
+          python3 scripts/verify_release_assets.py
       - name: Fetch bundled OFL variable fonts
         run: bash scripts/fetch_fonts.sh
       - uses: actions/setup-python@v5
@@ -36,7 +40,8 @@ jobs:
           xcodegen generate --spec project.yml
       - name: Package and validate the device preview
         run: bash scripts/package_device_preview.sh "$RUNNER_TEMP/lexune-device"
-      # Never publish generated data or model assets in the public repository.
+      # Public preview publication is gated by the full combined preflight;
+      # this manual packaging-only workflow remains private-artifact-only.
       - uses: actions/upload-artifact@v4
         if: github.event.repository.private == true
         with:
