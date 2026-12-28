@@ -8,13 +8,29 @@ import LFWDesignSystem
 /// Nothing here ever leaves the device. No identifiers, no analytics, no network.
 final class SharedStore {
     private let defaults: UserDefaults
+    private let keyPrefix: String
 
-    init(defaults: UserDefaults) {
+    init(defaults: UserDefaults, keyPrefix: String = "") {
         self.defaults = defaults
+        self.keyPrefix = keyPrefix
     }
 
-    /// The production store, backed by the App Group suite.
-    static let shared = SharedStore(defaults: AppGroup.defaults)
+    private func key(_ name: String) -> String { keyPrefix + name }
+
+    /// Use a stable namespace only in personal groups; do not change the
+    /// production store's existing keys. This avoids incidental collisions with
+    /// unrelated apps that happen to use the same pre-provisioned group.
+    static let personalKeyPrefix = "studio.lutera.lexune."
+    static let shared: SharedStore = {
+        let personal = AppGroup.isPersonalGroup && AppGroup.isAvailable
+        let store = SharedStore(defaults: AppGroup.defaults,
+                                keyPrefix: personal ? personalKeyPrefix : "")
+        if personal, Bundle.main.bundleURL.pathExtension == "app",
+           let old = UserDefaults(suiteName: AppGroup.defaultIdentifier) {
+            store.migrateLegacyDefaults(from: old)
+        }
+        return store
+    }()
 
     private enum Key {
         static let starred = "starredIDs"
@@ -31,14 +47,31 @@ final class SharedStore {
         static let widgetRotationHours = "lexune.widgetRotationHours"
     }
 
+    /// Copy only known Lexūne keys, once, from the previous app's suite. Never
+    /// inspect or copy unrelated group keys and never overwrite target values.
+    func migrateLegacyDefaults(from source: UserDefaults) {
+        let marker = key("migrationFromDefaultGroup.v1")
+        guard !keyPrefix.isEmpty, !defaults.bool(forKey: marker) else { return }
+        let fields = [Key.starred, Key.collections, Key.band, Key.languages, Key.onboarding,
+                      Key.salt, Key.installDate, Key.theme, Key.marks, Key.reviewStates,
+                      Key.widgetPreferences, Key.widgetRotationHours] +
+            Language.allCases.filter { $0 != .english }.map { "\(Key.band).\($0.rawValue)" }
+        for field in fields {
+            if defaults.object(forKey: key(field)) == nil, let value = source.object(forKey: field) {
+                defaults.set(value, forKey: key(field))
+            }
+        }
+        defaults.set(true, forKey: marker)
+    }
+
     var collectionState: CollectionState {
         get {
-            guard let data = defaults.data(forKey: Key.collections) else { return CollectionState() }
+            guard let data = defaults.data(forKey: key(Key.collections)) else { return CollectionState() }
             return (try? JSONDecoder().decode(CollectionState.self, from: data)) ?? CollectionState()
         }
         set {
             if let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.collections)
+                defaults.set(data, forKey: key(Key.collections))
             }
         }
     }
@@ -46,8 +79,8 @@ final class SharedStore {
     // MARK: Stars (legacy bookmark storage and review deck)
 
     var starredIDs: [Int] {
-        get { (defaults.array(forKey: Key.starred) as? [Int]) ?? [] }
-        set { defaults.set(newValue, forKey: Key.starred) }
+        get { (defaults.array(forKey: key(Key.starred)) as? [Int]) ?? [] }
+        set { defaults.set(newValue, forKey: key(Key.starred)) }
     }
 
     func isStarred(_ id: Int) -> Bool { starredIDs.contains(id) }
@@ -79,7 +112,7 @@ final class SharedStore {
     /// persist a malformed set.
     var enabledLanguages: [Language] {
         get {
-            let stored = Set((defaults.array(forKey: Key.languages) as? [String])?
+            let stored = Set((defaults.array(forKey: key(Key.languages)) as? [String])?
                 .compactMap(Language.init(rawValue:)) ?? [])
             let ordered = Language.allCases.filter(stored.contains)
             return ordered.isEmpty ? [.english] : ordered
@@ -88,7 +121,7 @@ final class SharedStore {
             let chosen = Set(newValue)
             let ordered = Language.allCases.filter(chosen.contains)
             defaults.set((ordered.isEmpty ? [.english] : ordered).map(\.rawValue),
-                         forKey: Key.languages)
+                         forKey: key(Key.languages))
         }
     }
 
@@ -100,7 +133,7 @@ final class SharedStore {
     /// English keeps the pre-multilanguage bare key so existing installs read
     /// their calibrated band unchanged; other languages get a suffixed key.
     private func bandKey(for language: Language) -> String {
-        language == .english ? Key.band : "\(Key.band).\(language.rawValue)"
+        key(language == .english ? Key.band : "\(Key.band).\(language.rawValue)")
     }
 
     func band(for language: Language) -> Int {
@@ -116,22 +149,22 @@ final class SharedStore {
     /// In-app per-word marks (wordID → known). Feeds band nudges; local only.
     var difficultyMarks: [Int: Bool] {
         get {
-            guard let raw = defaults.dictionary(forKey: Key.marks) as? [String: Bool] else { return [:] }
+            guard let raw = defaults.dictionary(forKey: key(Key.marks)) as? [String: Bool] else { return [:] }
             return Dictionary(uniqueKeysWithValues: raw.compactMap { key, value in
                 Int(key).map { ($0, value) }
             })
         }
         set {
             let raw = Dictionary(uniqueKeysWithValues: newValue.map { (String($0.key), $0.value) })
-            defaults.set(raw, forKey: Key.marks)
+            defaults.set(raw, forKey: key(Key.marks))
         }
     }
 
     // MARK: Onboarding
 
     var onboardingComplete: Bool {
-        get { defaults.bool(forKey: Key.onboarding) }
-        set { defaults.set(newValue, forKey: Key.onboarding) }
+        get { defaults.bool(forKey: key(Key.onboarding)) }
+        set { defaults.set(newValue, forKey: key(Key.onboarding)) }
     }
 
     // MARK: Install identity (for deterministic daily selection)
@@ -140,21 +173,21 @@ final class SharedStore {
     /// and persisted; stable thereafter. Randomness here only chooses *which*
     /// stable sequence — selection itself stays deterministic.
     var installSalt: UInt64 {
-        if let existing = defaults.object(forKey: Key.salt) as? NSNumber {
+        if let existing = defaults.object(forKey: key(Key.salt)) as? NSNumber {
             return existing.uint64Value
         }
         let salt = UInt64.random(in: UInt64.min...UInt64.max)
-        defaults.set(NSNumber(value: salt), forKey: Key.salt)
+        defaults.set(NSNumber(value: salt), forKey: key(Key.salt))
         return salt
     }
 
     /// Install date (start of the day counter). Set once on first read.
     var installDate: Date {
-        if let existing = defaults.object(forKey: Key.installDate) as? Date {
+        if let existing = defaults.object(forKey: key(Key.installDate)) as? Date {
             return existing
         }
         let now = Date()
-        defaults.set(now, forKey: Key.installDate)
+        defaults.set(now, forKey: key(Key.installDate))
         return now
     }
 
@@ -162,14 +195,14 @@ final class SharedStore {
 
     var theme: LFWThemeConfig {
         get {
-            guard let data = defaults.data(forKey: Key.theme),
+            guard let data = defaults.data(forKey: key(Key.theme)),
                   let config = try? JSONDecoder().decode(LFWThemeConfig.self, from: data)
             else { return .lexuneDefault }
             return config
         }
         set {
             if let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.theme)
+                defaults.set(data, forKey: key(Key.theme))
             }
         }
     }
@@ -178,14 +211,14 @@ final class SharedStore {
 
     var widgetPreferences: WidgetPreferences {
         get {
-            guard let data = defaults.data(forKey: Key.widgetPreferences),
+            guard let data = defaults.data(forKey: key(Key.widgetPreferences)),
                   let prefs = try? JSONDecoder().decode(WidgetPreferences.self, from: data)
             else { return .default }
             return prefs
         }
         set {
             if let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.widgetPreferences)
+                defaults.set(data, forKey: key(Key.widgetPreferences))
             }
         }
     }
@@ -193,12 +226,12 @@ final class SharedStore {
     /// Global rotation cadence shared with WidgetKit. Default preserves daily mode.
     var widgetRotationHours: Int {
         get {
-            let value = defaults.integer(forKey: Key.widgetRotationHours)
+            let value = defaults.integer(forKey: key(Key.widgetRotationHours))
             return [1, 3, 6, 12, 24].contains(value) ? value : 24
         }
         set {
             defaults.set([1, 3, 6, 12, 24].contains(newValue) ? newValue : 24,
-                         forKey: Key.widgetRotationHours)
+                         forKey: key(Key.widgetRotationHours))
         }
     }
 
@@ -210,7 +243,7 @@ final class SharedStore {
     /// widget shares the container but never reads this key.
     var reviewStates: [Int: ReviewState] {
         get {
-            guard let data = defaults.data(forKey: Key.reviewStates) else { return [:] }
+            guard let data = defaults.data(forKey: key(Key.reviewStates)) else { return [:] }
             do {
                 let raw = try JSONDecoder().decode([String: ReviewState].self, from: data)
                 return Dictionary(uniqueKeysWithValues: raw.compactMap { key, value in
@@ -227,7 +260,7 @@ final class SharedStore {
         set {
             let raw = Dictionary(uniqueKeysWithValues: newValue.map { (String($0.key), $0.value) })
             do {
-                defaults.set(try JSONEncoder().encode(raw), forKey: Key.reviewStates)
+                defaults.set(try JSONEncoder().encode(raw), forKey: key(Key.reviewStates))
             } catch {
                 // A dropped write silently loses review progress otherwise — log it.
                 NSLog("[WordOfTheDay] reviewStates failed to encode (%d entries): %@",

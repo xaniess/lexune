@@ -1,1 +1,1 @@
-Lexune 0.0.6 device polish: contrast, non-overlapping bilingual page controls, animation and standalone widget timeline resilience; run all existing native/license gates plus device polish regressions.
+Combined 0.0.7 preflight: configurable App Group for authorized personal sideloading, namespaced settings migration, all prior native/license gates and packaging checks.

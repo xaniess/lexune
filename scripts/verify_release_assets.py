@@ -68,6 +68,8 @@ def verify_widget_bundle(app, widget):
             "WidgetKit extension registration missing")
     require(info["CFBundleIdentifier"] == app_info["CFBundleIdentifier"] + ".widget",
             "Widget identifier does not match its containing app")
+    require(app_info.get("LexuneAppGroup") == info.get("LexuneAppGroup") == "group.studio.lutera.lexune",
+            "Public preview App Group configuration differs from reviewed default")
     for key in ("CFBundleShortVersionString", "CFBundleVersion"):
         require(info[key] == app_info[key], f"Widget version differs: {key}")
     executable = widget / info["CFBundleExecutable"]

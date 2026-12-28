@@ -89,6 +89,7 @@ jobs:
       - name: Verify reviewed license bundle
         run: |
           python3 -m unittest discover -s scripts -p test_verify_release_assets.py
+          python3 -m unittest discover -s scripts -p test_configure_sideload_group.py
           python3 scripts/verify_release_assets.py
 
       - name: Fetch bundled OFL variable fonts
@@ -199,8 +200,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success() && github.ref_name == 'feat/device-preview'
         with:
-          name: lexune-0.0.6-device-preview
-          path: ${{ runner.temp }}/lexune-device/lexune-0.0.6-device-preview.ipa
+          name: lexune-0.0.7-device-preview
+          path: ${{ runner.temp }}/lexune-device/lexune-0.0.7-device-preview.ipa
           if-no-files-found: error
           retention-days: 7
 

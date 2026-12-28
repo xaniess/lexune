@@ -1,4 +1,4 @@
-# Device preview (0.0.6 development build)
+# Device preview (0.0.7 development build)
 
 The integration branch combines the validated native bookshelf motion
 (commit 5a4f30b, iOS preflight 51259623606) with the semantic retrieval
@@ -75,3 +75,26 @@ team and compatible profiles, launch Lexūne once, then remove and re-add a
 stuck Home or Lock Screen widget. If the group warning persists, inspect the
 signing tool's extension and App Group options. Passing the source/package
 checks does not prove a re-signed extension can launch on a physical phone.
+
+## Personal re-signing with an authorized App Group
+
+The public preview uses the default group in both Info.plists. If a personal
+provisioning profile lists different groups, reserve one for Lexūne and run the
+local personalizer on the fully validated preview IPA:
+
+```bash
+python3 scripts/configure_sideload_group.py lexune-0.0.7-device-preview.ipa \
+  lexune-0.0.7-personal.ipa --group 'group.YOUR_AUTHORIZED_GROUP'
+```
+
+The output is **not signed**; its placeholder signatures must be replaced by
+the signing tool for both app and widget, using a profile that authorizes the
+chosen group. In Feather, keep the widget extension and provisioning profile,
+use the profile's entitlements (do not merge the old placeholder App Group),
+and keep the same installed app bundle identifier to update in place. Launch
+the app first, then remove and re-add widgets. No certificate or personal
+identifier is needed by public CI. The script changes only the two Info.plists
+and verifies that all other archive entries are preserved exactly. The app
+namespaces its personal-group storage and copies known old settings once when
+available. A shared entitlement is not a privacy boundary against other apps
+with access to that group.

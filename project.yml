@@ -18,8 +18,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "0.0.6"
-    CURRENT_PROJECT_VERSION: "6"
+    MARKETING_VERSION: "0.0.7"
+    CURRENT_PROJECT_VERSION: "7"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
@@ -99,6 +99,7 @@ targets:
       path: WordWidget/Info.plist
       properties:
         CFBundleDisplayName: lexūne
+        LexuneAppGroup: group.studio.lutera.lexune
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false

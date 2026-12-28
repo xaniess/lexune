@@ -45,7 +45,7 @@ class ReleaseAssetTests(unittest.TestCase):
         app = self.root / "Lexune.app"
         widget = app / "PlugIns" / "WordWidgetExtension.appex"
         widget.mkdir(parents=True)
-        common = dict(CFBundleShortVersionString="0.0.6", CFBundleVersion="6")
+        common = dict(CFBundleShortVersionString="0.0.7", CFBundleVersion="7", LexuneAppGroup="group.studio.lutera.lexune")
         (app / "Info.plist").write_bytes(plistlib.dumps(dict(common, CFBundleIdentifier="studio.lutera.lexune")))
         info = dict(common, CFBundleIdentifier="studio.lutera.lexune.widget",
                     CFBundleExecutable="WordWidgetExtension",
