@@ -15,6 +15,7 @@ struct ToggleStarIntent: AppIntent {
     init(wordID: Int) { self.wordID = wordID }
 
     func perform() async throws -> some IntentResult {
+        guard AppGroup.isAvailable else { return .result() }
         SharedStore.shared.toggleStar(wordID)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()

@@ -1,1 +1,1 @@
-Combined 0.0.5 preflight: retry on macos-26 ARM64 after GitHub hosted runner capacity errors; require credential audit before native licensing, semantic, unit, UI, and Release IPA gates.
+Lexune 0.0.6 device polish: contrast, non-overlapping bilingual page controls, animation and standalone widget timeline resilience; run all existing native/license gates plus device polish regressions.

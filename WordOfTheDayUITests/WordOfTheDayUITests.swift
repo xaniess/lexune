@@ -386,6 +386,45 @@ final class WordOfTheDayUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["reading-headword"].firstMatch.waitForExistence(timeout: 10))
     }
 
+    func test_devicePolishBilingualPagerAndThemeControls() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding", "-UITestBilingual", "-UITestCrimson"]
+        app.launch()
+        let english = app.buttons["discover-page-en"]
+        let japanese = app.buttons["discover-page-ja"]
+        XCTAssertTrue(english.waitForExistence(timeout: 10))
+        XCTAssertTrue(japanese.isHittable)
+        let caption = app.staticTexts["discover-assessment-caption"].firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(caption.frame.maxY, english.frame.minY, "Page controls must not overlap the caption")
+        capture("10-crimson-discover-pager")
+        japanese.tap()
+        XCTAssertTrue(app.staticTexts["WORD OF THE DAY · JAPANESE"].waitForExistence(timeout: 5))
+        english.tap()
+        XCTAssertTrue(app.staticTexts["WORD OF THE DAY · ENGLISH"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Explore"].tap()
+        let open = app.buttons["Open volume"]
+        scrollToElement(open, in: app, maxSwipes: 3)
+        XCTAssertTrue(open.isHittable)
+        capture("11-crimson-open-volume")
+
+    }
+
+    func test_widgetRotationMenuPaper() throws {
+        app.launchArguments += ["-UITestResetOnboarding", "-UITestSkipOnboarding"]
+        app.launch()
+        app.tabBars.buttons["Settings"].tap()
+        let menu = app.buttons["widget-rotation-menu"]
+        scrollToElement(menu, in: app, maxSwipes: 6)
+        XCTAssertTrue(menu.isHittable)
+        menu.tap()
+        let everyHour = app.buttons["Every hour"]
+        XCTAssertTrue(everyHour.waitForExistence(timeout: 5))
+        everyHour.tap()
+        XCTAssertEqual(menu.value as? String, "Every hour")
+        capture("12-paper-rotation-menu")
+    }
+
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name

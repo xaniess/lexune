@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import plistlib
 import sqlite3
 from pathlib import Path
 
@@ -59,8 +60,28 @@ def verify_fonts(directory, fonts):
                 f"Font missing or differs from reviewed revision: {path}")
 
 
+def verify_widget_bundle(app, widget):
+    """Reject a missing or incomplete extension before publishing an IPA."""
+    app_info = plistlib.loads((app / "Info.plist").read_bytes())
+    info = plistlib.loads((widget / "Info.plist").read_bytes())
+    require(info["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.widgetkit-extension",
+            "WidgetKit extension registration missing")
+    require(info["CFBundleIdentifier"] == app_info["CFBundleIdentifier"] + ".widget",
+            "Widget identifier does not match its containing app")
+    for key in ("CFBundleShortVersionString", "CFBundleVersion"):
+        require(info[key] == app_info[key], f"Widget version differs: {key}")
+    executable = widget / info["CFBundleExecutable"]
+    require(executable.is_file() and executable.stat().st_size > 0,
+            "Widget executable missing")
+    for name in ("words.json", "words_ja.json"):
+        source = ROOT / "WordOfTheDay" / "Resources" / name
+        require((app / name).read_bytes() == source.read_bytes(), f"App corpus differs: {name}")
+        require((widget / name).read_bytes() == source.read_bytes(), f"Widget corpus differs: {name}")
+
+
 def verify_app(app, manifest):
     widget = app / "PlugIns" / "WordWidgetExtension.appex"
+    verify_widget_bundle(app, widget)
     for bundle in (app, widget):
         legal = bundle / "LegalResources"
         verify_legal(legal, manifest)

@@ -34,13 +34,17 @@ struct ExploreView: View {
                         if let selected {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(selected.title).font(LFWTypography.font(.uiTitle, typeface: model.theme.typeface, size: 28))
+                                    .foregroundStyle(model.theme.colors.primaryText)
+                                    .contentTransition(.opacity)
                                     .accessibilityIdentifier("selected-volume-title")
-                                Text(selected.subtitle).foregroundStyle(.secondary)
+                                Text(selected.subtitle).foregroundStyle(model.theme.colors.secondaryText)
+                                    .contentTransition(.opacity)
                                 NavigationLink(value: ExploreRequest(title: selected.title, query: selected.query, wordLookup: false, startsReading: true)) {
                                     Label("Open volume", systemImage: "book")
                                         .frame(maxWidth: .infinity, minHeight: 44)
-                                }.modifier(LexuneGlassButton(prominent: true))
+                                }.modifier(LexuneGlassButton(prominent: true, palette: model.theme.colors))
                             }
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedID)
                         }
                         DisclosureGroup("All volumes") { categoryList(volumes) }
                     } else {
@@ -56,7 +60,7 @@ struct ExploreView: View {
                         NavigationLink(value: ExploreRequest(title: input, query: input, wordLookup: wordLookup)) {
                             Label(wordLookup ? "Look up word" : "Explore this meaning", systemImage: "magnifyingglass")
                                 .frame(maxWidth: .infinity, minHeight: 44)
-                        }.modifier(LexuneGlassButton(prominent: true))
+                        }.modifier(LexuneGlassButton(prominent: true, palette: model.theme.colors))
                         if !wordLookup {
                             Button("Save as a personal volume", systemImage: "bookmark") { saveVolume() }
                                 .disabled(saved.count >= 100 || saved.contains { $0.query.caseInsensitiveCompare(input) == .orderedSame })

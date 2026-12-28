@@ -47,10 +47,35 @@ struct DailySelector {
         guard [1, 3, 6, 12].contains(hours) else {
             return word(on: date, installDate: installDate, salt: salt, band: band, corpus: corpus)
         }
+        return indexedWord(index: rotationIndex(on: date, installDate: installDate, hours: hours),
+                           salt: salt ^ 0x4C45_5855_4E45_0001, band: band, corpus: corpus)
+    }
+
+    private func rotationIndex(on date: Date, installDate: Date, hours: Int) -> Int {
+        guard [1, 3, 6, 12].contains(hours) else { return dayIndex(installDate: installDate, on: date) }
         let anchor = calendar.startOfDay(for: installDate)
-        let slot = Int(max(0, date.timeIntervalSince(anchor)) / (Double(hours) * 3600))
-        return indexedWord(index: slot, salt: salt ^ 0x4C45_5855_4E45_0001,
-                           band: band, corpus: corpus)
+        return Int(max(0, date.timeIntervalSince(anchor)) / (Double(hours) * 3600))
+    }
+
+    /// Batch the WidgetKit timeline: filter/sort once and retain at most one
+    /// shuffled cycle. Identical to independent rotatingWord calls, including
+    /// daily mode, DST and cycle boundaries, without 25 corpus-sized shuffles.
+    func rotatingWords(on dates: [Date], installDate: Date, salt: UInt64,
+                       band: Int, corpus: [Word], hours: Int) -> [Word?] {
+        let pool = eligible(in: corpus, band: band).sorted { $0.id < $1.id }
+        guard !pool.isEmpty else { return dates.map { _ in nil } }
+        let seed = [1, 3, 6, 12].contains(hours) ? salt ^ 0x4C45_5855_4E45_0001 : salt
+        var cachedCycle = -1
+        var order: [Word] = []
+        return dates.map { date in
+            let index = rotationIndex(on: date, installDate: installDate, hours: hours)
+            let cycle = index / pool.count
+            if cycle != cachedCycle {
+                order = orderedPool(pool, salt: seed, cycle: cycle)
+                cachedCycle = cycle
+            }
+            return order[index % pool.count]
+        }
     }
 
     func nextRotation(after date: Date, installDate: Date, hours: Int) -> Date {
@@ -71,6 +96,10 @@ struct DailySelector {
         guard !pool.isEmpty else { return nil }
         let cycle = cursor / pool.count
         let index = cursor % pool.count
+        return orderedPool(pool, salt: salt, cycle: cycle)[index]
+    }
+
+    private func orderedPool(_ pool: [Word], salt: UInt64, cycle: Int) -> [Word] {
         var order = pool.seededShuffled(seed: Self.cycleSeed(salt: salt, cycle: cycle))
         // Boundary guard: if this cycle would open with the word the previous
         // cycle closed with, swap the first two slots. The swap is a property of
@@ -83,7 +112,7 @@ struct DailySelector {
            order[0].id == prevLast.id {
             order.swapAt(0, 1)
         }
-        return order[index]
+        return order
     }
 
     /// Seed for one full pass through the pool. SplitMix64 fully mixes

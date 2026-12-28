@@ -32,7 +32,12 @@ struct WordOfTheDayApp: App {
                         model.openWord(id)
                     }
                 }
-                .task { WordNotifications.shared.refresh(model: model) }
+                .task {
+                    WordNotifications.shared.refresh(model: model)
+                    // On first launch after installation/update, replace an old
+                    // or missing widget timeline once with the current data.
+                    WidgetReloader.reload()
+                }
                 // Re-read the shared store on foreground so the day's word rolls
                 // over at midnight and widget-side star changes show immediately.
                 .onChange(of: scenePhase) { _, phase in

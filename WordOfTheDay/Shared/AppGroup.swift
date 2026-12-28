@@ -10,18 +10,21 @@ import Foundation
 enum AppGroup {
     static let identifier = "group.studio.lutera.lexune"
 
-    /// Shared defaults suite. A nil suite means the App Group isn't provisioned
-    /// for this target — falling back to `.standard` keeps the app alive, but the
-    /// app and widget would each get their *own* `.standard` and silently stop
-    /// sharing state. So make that misconfiguration loud rather than subtle.
+    /// Constructing UserDefaults(suiteName:) alone does not prove provisioning.
+    /// The installed executable must also be able to open the actual container.
+    static var isAvailable: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier) != nil
+    }
+
+    /// Missing entitlements are possible when re-signing a device preview.
+    /// Never crash WidgetKit or prevent it rendering a word: use isolated local
+    /// defaults and expose the lack of sharing in the app's Settings.
     static var defaults: UserDefaults {
-        if let suite = UserDefaults(suiteName: identifier) {
-            return suite
+        if !isAvailable {
+            NSLog("[Lexune] App Group %@ unavailable; widget sharing is disabled.", identifier)
         }
-        #if DEBUG
-        assertionFailure("App Group \(identifier) unavailable — app and widget will not share state. Check the entitlement and provisioning.")
-        #endif
-        NSLog("[WordOfTheDay] App Group %@ unavailable; using standard defaults. App and widget will NOT sync.", identifier)
-        return .standard
+        // Keep the previous suite even if the signer has isolated it, so an
+        // update does not silently discard existing bookmarks/preferences.
+        return UserDefaults(suiteName: identifier) ?? .standard
     }
 }

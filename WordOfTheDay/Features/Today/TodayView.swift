@@ -40,16 +40,45 @@ struct TodayView: View {
                 // One page per language; the dots double as the "there's more" cue.
                 // Selection lives on the model so a widget tap can front the tapped
                 // language (and manual swipes keep it in sync).
-                TabView(selection: $model.todayLanguage) {
-                    ForEach(model.displayWords, id: \.language) { word in
-                        content(word)
-                            .tag(word.language)
+                VStack(spacing: 0) {
+                    TabView(selection: $model.todayLanguage) {
+                        ForEach(model.displayWords, id: \.language) { word in
+                            content(word)
+                                .tag(word.language)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    languagePager
                 }
-                .tabViewStyle(.page(indexDisplayMode: .always))
-                .indexViewStyle(.page(backgroundDisplayMode: .never))
             }
         }
+    }
+
+    /// Reserve real layout space instead of letting UIPageControl overlay the
+    /// caption. Individual buttons also provide an accessible alternative to swiping.
+    private var languagePager: some View {
+        HStack(spacing: 0) {
+            ForEach(model.displayWords, id: \.language) { word in
+                let selected = model.todayLanguage == word.language
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                        model.todayLanguage = word.language
+                    }
+                } label: {
+                    Capsule()
+                        .fill(selected ? palette.primaryText : palette.secondaryText.opacity(0.55))
+                        .frame(width: selected ? 20 : 7, height: 7)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Show \(word.language.displayName)")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("discover-page-\(word.language.rawValue)")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.todayLanguage)
     }
 
     private func eyebrow(_ word: Word) -> String {
@@ -125,6 +154,7 @@ struct TodayView: View {
                 .modifier(LexuneActionCluster())
             }
             if fill { Spacer(minLength: 12) }
+            ZStack {
             VStack(spacing: 12) {
                 Text(eyebrow(word))
                     .font(LFWTypography.font(.eyebrow, typeface: uiTypeface, weight: 500))
@@ -157,6 +187,10 @@ struct TodayView: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
+            .id(word.id)
+            .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 7)))
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: word.id)
             backToTodayButton(word)
             if fill { Spacer(minLength: 12) }
             if model.focusedWordID == nil {
@@ -251,8 +285,9 @@ struct TodayView: View {
                 .foregroundStyle(caughtUp || mark != nil ? palette.accent : palette.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .multilineTextAlignment(.center)
-                .animation(.easeInOut(duration: 0.2), value: mark)
-                .animation(.easeInOut(duration: 0.2), value: caughtUp)
+                .accessibilityIdentifier("discover-assessment-caption")
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: mark)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: caughtUp)
         }
         .font(LFWTypography.font(.uiBody, typeface: uiTypeface, size: 15))
         .sensoryFeedback(.selection, trigger: markFeedback)

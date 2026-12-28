@@ -54,7 +54,7 @@ jobs:
     # Keep the other preflight branches on their established image.
     needs: secret-audit
     runs-on: ${{ github.ref_name == 'feat/device-preview' && 'macos-26' || 'macos-15' }}
-    timeout-minutes: 55
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -160,7 +160,7 @@ jobs:
 
 
       - name: Capture editorial simulator screens
-        timeout-minutes: 10
+        timeout-minutes: 14
         run: |
           set -euo pipefail
           xcodebuild test-without-building \
@@ -169,6 +169,8 @@ jobs:
             -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_editorialScreenshots \
             -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_bookshelfVerticalScroll \
             -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_heartAndCollectionFiling \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_devicePolishBilingualPagerAndThemeControls \
+            -only-testing:WordOfTheDayUITests/WordOfTheDayUITests/test_widgetRotationMenuPaper \
             -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/lexune-visual.xcresult" \
             CODE_SIGNING_ALLOWED=NO
@@ -197,8 +199,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success() && github.ref_name == 'feat/device-preview'
         with:
-          name: lexune-0.0.5-device-preview
-          path: ${{ runner.temp }}/lexune-device/lexune-0.0.5-device-preview.ipa
+          name: lexune-0.0.6-device-preview
+          path: ${{ runner.temp }}/lexune-device/lexune-0.0.6-device-preview.ipa
           if-no-files-found: error
           retention-days: 7
 

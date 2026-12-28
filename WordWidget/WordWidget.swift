@@ -15,7 +15,7 @@ struct WordProvider: AppIntentTimelineProvider {
 
     func placeholder(in context: Context) -> WordEntry {
         WordEntry(date: Date(),
-                  word: service.library.corpus(for: .english).words.first,
+                  word: Word(id: 0, word: "lucent", pos: "adj", definition: "Giving off light or a soft glow.", band: 2),
                   theme: .lexuneDefault,
                   widgetPreferences: .default,
                   isStarred: false)
@@ -28,19 +28,12 @@ struct WordProvider: AppIntentTimelineProvider {
     func timeline(for configuration: WordWidgetConfigurationIntent, in context: Context) async -> Timeline<WordEntry> {
         let now = Date()
         let store = SharedStore.shared
-        let hours = store.widgetRotationHours
-        let install = store.installDate
-        let selector = service.selector
-        var dates = [now]
-        // Supply the next 24 hours (or five days in daily mode) in advance.
-        let count = hours == 24 ? 5 : max(1, 24 / hours)
-        for _ in 0..<count {
-            let next = selector.nextRotation(after: dates.last ?? now, installDate: install, hours: hours)
-            dates.append(next)
+        let language = configuration.language.resolved ?? store.primaryLanguage
+        let plan = WidgetTimelinePlan(service: service, store: store, language: language, now: now)
+        let entries = zip(plan.dates, plan.words).map { pair in
+            makeEntry(date: pair.0, word: pair.1, store: store, configuration: configuration)
         }
-        let entries = dates.map { entry(for: $0, configuration: configuration) }
-        let refresh = selector.nextRotation(after: dates.last ?? now, installDate: install, hours: hours)
-        return Timeline(entries: entries, policy: .after(refresh))
+        return Timeline(entries: entries, policy: .after(plan.refresh))
     }
 
     /// Resolve this widget's configuration against the in-app defaults (App Group).
@@ -52,6 +45,11 @@ struct WordProvider: AppIntentTimelineProvider {
         // widget placed before multilanguage existed keeps showing English.
         let language = configuration.language.resolved ?? store.primaryLanguage
         let word = service.widgetWord(store: store, language: language, now: date)
+        return makeEntry(date: date, word: word, store: store, configuration: configuration)
+    }
+
+    private func makeEntry(date: Date, word: Word?, store: SharedStore,
+                           configuration: WordWidgetConfigurationIntent) -> WordEntry {
         let baseTheme = store.theme
         let basePrefs = store.widgetPreferences
 
@@ -79,7 +77,7 @@ struct WordWidget: Widget {
         AppIntentConfiguration(kind: kind,
                                intent: WordWidgetConfigurationIntent.self,
                                provider: WordProvider()) { entry in
-            WordWidgetView(entry: entry)
+            WordWidgetView(entry: entry, interactiveStar: AppGroup.isAvailable)
                 .containerBackground(for: .widget) {
                     WidgetBackground(theme: entry.theme,
                                      style: entry.widgetPreferences.backgroundStyle)

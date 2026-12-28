@@ -4,6 +4,7 @@ import SwiftUI
 /// and opens an optional filing sheet; dismissing keeps the word in All saved.
 struct CollectionActions: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let word: CollectedWord
     var embedded = false
 
@@ -16,11 +17,12 @@ struct CollectionActions: View {
     private var buttons: some View {
         HStack(spacing: 0) {
             Button {
-                model.toggleFavorite(word)
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { model.toggleFavorite(word) }
             } label: {
                 Image(systemName: model.isFavorite(word.id) ? "heart.fill" : "heart")
                     .foregroundStyle(model.isFavorite(word.id) ? model.theme.colors.accent : model.theme.colors.secondaryText)
                     .font(.system(size: 19, weight: .regular))
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -32,6 +34,7 @@ struct CollectionActions: View {
                 Image(systemName: model.isBookmarked(word.id) ? "bookmark.fill" : "bookmark")
                     .foregroundStyle(model.isBookmarked(word.id) ? model.theme.colors.accent : model.theme.colors.secondaryText)
                     .font(.system(size: 19, weight: .regular))
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }

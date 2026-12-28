@@ -1,4 +1,5 @@
 import json
+import plistlib
 import shutil
 import tempfile
 import unittest
@@ -39,6 +40,32 @@ class ReleaseAssetTests(unittest.TestCase):
         (self.root / "Inter.ttf").write_bytes(b"modified fixture")
         with self.assertRaises(ValueError):
             verify.verify_fonts(self.root, fonts)
+
+    def test_widget_bundle_rejects_missing_executable_and_wrong_registration(self):
+        app = self.root / "Lexune.app"
+        widget = app / "PlugIns" / "WordWidgetExtension.appex"
+        widget.mkdir(parents=True)
+        common = dict(CFBundleShortVersionString="0.0.6", CFBundleVersion="6")
+        (app / "Info.plist").write_bytes(plistlib.dumps(dict(common, CFBundleIdentifier="studio.lutera.lexune")))
+        info = dict(common, CFBundleIdentifier="studio.lutera.lexune.widget",
+                    CFBundleExecutable="WordWidgetExtension",
+                    NSExtension={"NSExtensionPointIdentifier": "com.apple.widgetkit-extension"})
+        (widget / "Info.plist").write_bytes(plistlib.dumps(info))
+        with self.assertRaisesRegex(ValueError, "executable missing"):
+            verify.verify_widget_bundle(app, widget)
+        (widget / "WordWidgetExtension").write_bytes(b"fixture")
+        for name in ("words.json", "words_ja.json"):
+            source = verify.ROOT / "WordOfTheDay" / "Resources" / name
+            shutil.copyfile(source, app / name)
+            shutil.copyfile(source, widget / name)
+        verify.verify_widget_bundle(app, widget)
+        (widget / "words.json").write_bytes(b"wrong words")
+        with self.assertRaisesRegex(ValueError, "Widget corpus differs"):
+            verify.verify_widget_bundle(app, widget)
+        info["NSExtension"]["NSExtensionPointIdentifier"] = "wrong"
+        (widget / "Info.plist").write_bytes(plistlib.dumps(info))
+        with self.assertRaisesRegex(ValueError, "registration missing"):
+            verify.verify_widget_bundle(app, widget)
 
 
 if __name__ == "__main__":

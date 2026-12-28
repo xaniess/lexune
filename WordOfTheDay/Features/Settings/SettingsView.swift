@@ -5,6 +5,8 @@ import LFWDesignSystem
 /// every change through `AppModel` so the widget updates too.
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var refreshFeedback = 0
 
     private var typeface: LFWTypeface { model.theme.typeface }
     private var palette: LFWPaletteColors { model.theme.colors }
@@ -69,21 +71,64 @@ struct SettingsView: View {
 
     private var widgetRotationSection: some View {
         Section {
-            Picker("New word", selection: Binding(
-                get: { model.widgetRotationHours },
-                set: { model.setWidgetRotationHours($0) }
-            )) {
-                Text("Once a day").tag(24)
-                Text("Every 12 hours").tag(12)
-                Text("Every 6 hours").tag(6)
-                Text("Every 3 hours").tag(3)
-                Text("Every hour").tag(1)
+            HStack {
+                Text("New word").foregroundStyle(palette.primaryText)
+                Spacer(minLength: 8)
+                Menu {
+                    ForEach([24, 12, 6, 3, 1], id: \.self) { hours in
+                        Button {
+                            model.setWidgetRotationHours(hours)
+                        } label: {
+                            if hours == model.widgetRotationHours {
+                                Label(rotationTitle(hours), systemImage: "checkmark")
+                            } else {
+                                Text(rotationTitle(hours))
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(rotationTitle(model.widgetRotationHours))
+                        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(palette.primaryText)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(palette.primaryText.opacity(0.09), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("New word rotation")
+                .accessibilityValue(rotationTitle(model.widgetRotationHours))
+                .accessibilityIdentifier("widget-rotation-menu")
+            }
+            Button {
+                model.reloadWidget()
+                refreshFeedback += 1
+            } label: {
+                Label("Refresh widgets", systemImage: "arrow.clockwise")
+                    .foregroundStyle(palette.primaryText)
+            }
+            .sensoryFeedback(.selection, trigger: refreshFeedback)
+            if !AppGroup.isAvailable {
+                Label("Shared widget storage unavailable. Widgets can still show words, but preferences and bookmarks will not sync until app and widget are signed with the same App Group.", systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(palette.secondaryText)
+                    .accessibilityIdentifier("widget-sharing-warning")
             }
         } header: {
             Text("Widget rotation")
         } footer: {
             Text("lexūne prepares words ahead of time. iOS decides when widgets actually refresh.")
                 .foregroundStyle(palette.secondaryText)
+        }
+    }
+
+    private func rotationTitle(_ hours: Int) -> String {
+        switch hours {
+        case 24: return "Once a day"
+        case 1: return "Every hour"
+        default: return "Every \(hours) hours"
         }
     }
 
@@ -129,9 +174,12 @@ struct SettingsView: View {
                     }
                 }
                 Spacer()
-                if selected {
-                    Image(systemName: "checkmark").foregroundStyle(palette.accent)
-                }
+                Image(systemName: "checkmark")
+                    .foregroundStyle(palette.accent)
+                    .opacity(selected ? 1 : 0)
+                    .scaleEffect(selected || reduceMotion ? 1 : 0.75)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: selected)
+                    .accessibilityHidden(true)
             }
         }
         .tint(palette.accent)

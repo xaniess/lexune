@@ -1,4 +1,4 @@
-# Device preview (0.0.5 development build)
+# Device preview (0.0.6 development build)
 
 The integration branch combines the validated native bookshelf motion
 (commit 5a4f30b, iOS preflight 51259623606) with the semantic retrieval
@@ -57,3 +57,21 @@ preview package still needs to pass the combined native gate before upload.
 App Store terms/DRM and signing require separate review. Physical-device
 performance, widget refresh and entitlements are not verified by compilation
 alone.
+
+## Device widget checks (0.0.6)
+
+The widget builds a batch of future entries from its own bundled corpus; it can
+render without the app running. Signed app and widget must both have a valid
+`group.studio.lutera.lexune` App Group for the rotation setting, theme and
+bookmarks to sync. Settings → Widget rotation now warns if the app cannot open
+the group, and Refresh widgets requests a fresh timeline. iOS controls when
+entries are rendered. With inaccessible shared storage the widget still
+selects words from its own corpus using local defaults; bookmarking is disabled
+rather than claiming to save into the app.
+
+For sideloading, install the complete IPA, including
+`PlugIns/WordWidgetExtension.appex`, sign both targets with the same authorized
+team and compatible profiles, launch Lexūne once, then remove and re-add a
+stuck Home or Lock Screen widget. If the group warning persists, inspect the
+signing tool's extension and App Group options. Passing the source/package
+checks does not prove a re-signed extension can launch on a physical phone.
