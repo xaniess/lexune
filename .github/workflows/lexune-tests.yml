@@ -49,7 +49,11 @@ jobs:
           fi
   unit-tests:
     name: Swift unit tests
-    runs-on: macos-15
+    # The device preview uses the newer standard ARM64 image after repeated
+    # macos-15 allocation failures (no runner acquired; GitHub capacity notice).
+    # Keep the other preflight branches on their established image.
+    needs: secret-audit
+    runs-on: ${{ github.ref_name == 'feat/device-preview' && 'macos-26' || 'macos-15' }}
     timeout-minutes: 55
     defaults:
       run:
@@ -60,6 +64,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Record runner and toolchain details
+        run: |
+          sw_vers
+          uname -m
+          df -h "$RUNNER_TEMP"
+          bash scripts/select_xcode26.sh
+          xcrun simctl list runtimes
       # Keep the generated mixed-license database on this ephemeral runner.
       - name: Validate and generate offline dictionary locally
         run: |
@@ -67,8 +78,6 @@ jobs:
           .venv/bin/python scripts/lexicon/check_vocabulary_coverage.py --database build/lexicon.sqlite
           python scripts/build_corpus.py --out build/validated-english-corpus.json
           cmp build/validated-english-corpus.json WordOfTheDay/Resources/words.json
-      - name: Select Xcode 26
-        run: bash scripts/select_xcode26.sh
       - name: Install XcodeGen
         run: brew install xcodegen
 

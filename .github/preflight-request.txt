@@ -1,1 +1,1 @@
-Combined 0.0.5 preflight: exact upstream notices, CC BY-SA derived-data scope, pinned font blobs, readable in-app licenses, verified and extractable IPA upload only after all native gates pass.
+Combined 0.0.5 preflight: retry on macos-26 ARM64 after GitHub hosted runner capacity errors; require credential audit before native licensing, semantic, unit, UI, and Release IPA gates.
