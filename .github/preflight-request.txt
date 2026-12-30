@@ -1,1 +1,1 @@
-Combined 0.0.7 preflight: configurable App Group for authorized personal sideloading, namespaced settings migration, all prior native/license gates and packaging checks.
+Combined 0.0.8 preflight: isolated static WidgetKit runtime, extension App Group and word timeline probes; preserve normal widget and all native/license/package gates.
