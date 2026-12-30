@@ -200,8 +200,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success() && github.ref_name == 'feat/device-preview'
         with:
-          name: lexune-0.0.7-device-preview
-          path: ${{ runner.temp }}/lexune-device/lexune-0.0.7-device-preview.ipa
+          name: lexune-0.0.8-device-preview
+          path: ${{ runner.temp }}/lexune-device/lexune-0.0.8-device-preview.ipa
           if-no-files-found: error
           retention-days: 7
 
