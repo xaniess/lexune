@@ -1,4 +1,4 @@
-# Device preview (0.0.7 development build)
+# Device preview (0.0.8 development build)
 
 The integration branch combines the validated native bookshelf motion
 (commit 5a4f30b, iOS preflight 51259623606) with the semantic retrieval
@@ -83,8 +83,8 @@ provisioning profile lists different groups, reserve one for Lexūne and run the
 local personalizer on the fully validated preview IPA:
 
 ```bash
-python3 scripts/configure_sideload_group.py lexune-0.0.7-device-preview.ipa \
-  lexune-0.0.7-personal.ipa --group 'group.YOUR_AUTHORIZED_GROUP'
+python3 scripts/configure_sideload_group.py lexune-0.0.8-device-preview.ipa \
+  lexune-0.0.8-personal.ipa --group 'group.YOUR_AUTHORIZED_GROUP'
 ```
 
 The output is **not signed**; its placeholder signatures must be replaced by
@@ -98,3 +98,21 @@ and verifies that all other archive entries are preserved exactly. The app
 namespaces its personal-group storage and copies known old settings once when
 available. A shared entitlement is not a privacy boundary against other apps
 with access to that group.
+
+## Temporary widget diagnostics (0.0.8)
+
+Add the three diagnostic widgets from the Home Screen gallery after signing
+and launching the app. Add them to the Home Screen, not just the gallery:
+
+- **1. WidgetKit check**: a live timeline with no app group, corpus, AppIntents,
+  or custom rendering. A placeholder here points to extension execution or
+  signing/WidgetKit registration, rather than the Lexune word provider.
+- **2. App Group check**: verifies the extension can open its configured group
+  and reports whether it uses the default or personal configuration (no ID).
+- **3. Word pipeline check**: runs the normal timeline plan but displays only
+  system text. If this succeeds while the regular widget stays blank, focus on
+  AppIntent configuration, configuration overrides, or the custom widget view.
+
+These are temporary device-only troubleshooting aids. They do not transmit
+anything, and the regular word widget remains available unchanged. A successful
+simulator/packaging build is not a substitute for a physical signed device test.
