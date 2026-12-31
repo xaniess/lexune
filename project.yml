@@ -18,8 +18,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "0.0.4"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "0.0.8"
+    CURRENT_PROJECT_VERSION: "8"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
@@ -41,11 +41,20 @@ targets:
       - path: WordOfTheDay/Shared
       - path: WordOfTheDay/Resources
         buildPhase: resources    # words.json + bundled OFL fonts + OFL.txt
+      - path: WordOfTheDay/LegalResources
+        type: folder
+        buildPhase: resources
       - path: WordOfTheDay/LexiconResources/lexicon.sqlite
         buildPhase: resources
         optional: true
       - path: WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt
         buildPhase: resources
+      # Development-only, locally generated folder. It is omitted from
+      # ordinary builds and never bundled in the widget.
+      - path: WordOfTheDay/SemanticResources
+        type: folder
+        buildPhase: resources
+        optional: true
     # App Group: app + widget share one container. Keep the identifier in sync
     # with AppGroup.identifier in WordOfTheDay/Shared/AppGroup.swift —
     # scripts/check_appgroup_sync.sh (and CI) enforce it.
@@ -78,6 +87,9 @@ targets:
         buildPhase: resources    # the widget bundles its own copy of words.json + fonts
         excludes:
           - PrivacyInfo.xcprivacy   # the widget ships WordWidget/PrivacyInfo.xcprivacy instead
+      - path: WordOfTheDay/LegalResources
+        type: folder
+        buildPhase: resources
     entitlements:
       path: WordWidget/WordWidget.entitlements
       properties:
@@ -87,6 +99,7 @@ targets:
       path: WordWidget/Info.plist
       properties:
         CFBundleDisplayName: lexūne
+        LexuneAppGroup: group.studio.lutera.lexune
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false

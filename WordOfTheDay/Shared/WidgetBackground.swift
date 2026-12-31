@@ -21,7 +21,14 @@ public struct WidgetBackground: View {
         } else {
             switch style {
         case .blobs:
-            LFWThemedBackground(config: theme, animated: false)
+            ZStack {
+                LinearGradient(colors: [palette.backgroundTop, palette.backgroundBottom],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                RadialGradient(colors: [palette.accent.opacity(0.20), .clear],
+                               center: .topLeading, startRadius: 0, endRadius: 220)
+                RadialGradient(colors: [palette.accent.opacity(0.10), .clear],
+                               center: .bottomTrailing, startRadius: 0, endRadius: 180)
+            }
         case .gradient:
             LinearGradient(colors: [palette.backgroundTop, palette.backgroundBottom],
                            startPoint: .topLeading, endPoint: .bottomTrailing)

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-27",
+  "reviewed_resources": {
+    "wordfreq": "3.1.1",
+    "wordfreq_source": "ca7055b667b6fc43a225ab291cc99799bb760db5",
+    "wordnet": "oewn:2025",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "database_and_index": "CC-BY-SA-4.0 (Lexūne-owned rights; upstream terms preserved)"
+  },
+  "files": {
+    "APP-MIT.txt": "901ef27a40270d9628ea5c063493d0c8f1692ed457542673c373a4ad5417d18b",
+    "ATTRIBUTIONS.txt": "49698db0ecb9c34fbfc97c54d5501ab38b272ea2e4c068f858dc1ece9666858a",
+    "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "CC-BY-4.0.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+    "CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+    "CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "FSRS-6.3.1-MIT.txt": "021bff58ad2685d7e5b30d307429bc7cfdca108ad620ce889abb38d7acd89ace",
+    "Fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+    "Inter-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "JLPT-DECKS-MIT.txt": "dfb9747630305cda572f2ed4f77586593ead9f886dc784ee3cd4e35a19acd9eb",
+    "Literata-OFL.txt": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e",
+    "MINILM-UPSTREAM-MIT.txt": "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe",
+    "Newsreader-OFL.txt": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+    "OEWN-2025-LICENSE.txt": "672cc8b5663e8dc74c4b07a9dcf477193853575b119908fd3dc0aeeb60a9dbbb",
+    "Recursive-OFL.txt": "f9f539cf7549bd417159dbdb9c400943a5b60a7366c2c6fbde9f095173d82479",
+    "SEMANTIC-NOTICE.txt": "d39e6d0777be93d306c546e553ea0af0f0f46d9e41933d2fd7d97adce0e74cdc",
+    "SourceSans3-OFL.txt": "56af9b9c6715597e458284a474dc118a50a4150e9d547c70f7b4a33c3e6a9328",
+    "SourceSerif4-OFL.txt": "c21d7293d87b6d7ab1d0229a2f55b77f33a7613a6a4e66f6693d68d7d8d09464",
+    "UPSTREAM-NOTICE.txt": "aa1ca6da1428cec423566d13ff1f45645cb00b3dd08a0a942e525505a9971f43",
+    "WNDB-LICENSE.txt": "df30ec18fbabcdaf031b79ea026d3e6b959010cffe6dd7be9ac137822175b904",
+    "WORDFREQ-3.1.1-LICENSE.txt": "262b51ebd3e7e29d3e5b82cb1fceefcf0a0db5627f119d4ad85157adfb6e16fe",
+    "WORDFREQ-3.1.1-NOTICE.txt": "e2d8048d1fcb164b63de27f200b5436c4fb408d4958dca92dffc852ee0cef871",
+    "WORDFREQ-CREDITS.txt": "f1577d0e8c61feb7707344e980a7cebca016a2666e342425b2278752136b1451"
+  },
+  "fonts": [
+    {
+      "name": "Fraunces.ttf",
+      "url": "https://raw.githubusercontent.com/undercasetype/Fraunces/7ccdec31c6028118dce3e47fe864e3744460371d/fonts/variable/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+      "git_blob_sha": "622f2640a2e3bc20f6c8ac309fc034ea80c5b584",
+      "license_file": "Fraunces-OFL.txt",
+      "license_source": "https://github.com/undercasetype/Fraunces/blob/7ccdec31c6028118dce3e47fe864e3744460371d/OFL.txt"
+    },
+    {
+      "name": "Literata.ttf",
+      "url": "https://raw.githubusercontent.com/googlefonts/literata/0c2761b727a1b3a7cffd313c37f0f5163dfc7a63/fonts/variable/Literata%5Bopsz%2Cwght%5D.ttf",
+      "git_blob_sha": "0a81b4984a4a4eb101e0ddc28babc85bb137efef",
+      "license_file": "Literata-OFL.txt",
+      "license_source": "https://github.com/googlefonts/literata/blob/0c2761b727a1b3a7cffd313c37f0f5163dfc7a63/OFL.txt"
+    },
+    {
+      "name": "Newsreader.ttf",
+      "url": "https://raw.githubusercontent.com/productiontype/Newsreader/cfcb4f7af0e52c25e8df2a2431814c8e5fe2e155/fonts/variable/ttf/Newsreader%5Bopsz%2Cwght%5D.ttf",
+      "git_blob_sha": "ad4a9a8c44ec328c80b61c773f1ba02f6b5ed292",
+      "license_file": "Newsreader-OFL.txt",
+      "license_source": "https://github.com/productiontype/Newsreader/blob/cfcb4f7af0e52c25e8df2a2431814c8e5fe2e155/OFL.txt"
+    },
+    {
+      "name": "SourceSerif4.ttf",
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-serif/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/VAR/SourceSerif4Variable-Roman.ttf",
+      "git_blob_sha": "83a2dd1f5e2b0cca388ba1d840d8ddf49ef00f11",
+      "license_file": "SourceSerif4-OFL.txt",
+      "license_source": "https://github.com/adobe-fonts/source-serif/blob/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/LICENSE.md"
+    },
+    {
+      "name": "Inter.ttf",
+      "url": "https://raw.githubusercontent.com/rsms/inter/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files/InterVariable.ttf",
+      "git_blob_sha": "4ab79e0102bbe0ffa1ed879b13e52ac8c6487833",
+      "license_file": "Inter-OFL.txt",
+      "license_source": "https://github.com/rsms/inter/blob/353b61b9f4430d5f420d56605a6e7993e0941470/LICENSE.txt"
+    },
+    {
+      "name": "SourceSans3.ttf",
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/6ff242b93a9b863cbe55a27630e0d2d26bcc11de/VF/SourceSans3VF-Upright.ttf",
+      "git_blob_sha": "4b31756ce969ae438bdae0056db06c7ad12462c1",
+      "license_file": "SourceSans3-OFL.txt",
+      "license_source": "https://github.com/adobe-fonts/source-sans/blob/6ff242b93a9b863cbe55a27630e0d2d26bcc11de/LICENSE.md"
+    },
+    {
+      "name": "Recursive.ttf",
+      "url": "https://raw.githubusercontent.com/arrowtype/recursive/6d491202cea5cf6a493ef710cbef2527b9b08939/fonts/ArrowType-Recursive-1.085/Recursive_Desktop/Recursive_VF_1.085.ttf",
+      "git_blob_sha": "367e2df5ad567b3dcd958d11a712de9fe7d3bac1",
+      "license_file": "Recursive-OFL.txt",
+      "license_source": "https://github.com/arrowtype/recursive/blob/6d491202cea5cf6a493ef710cbef2527b9b08939/OFL.txt"
+    }
+  ]
+}

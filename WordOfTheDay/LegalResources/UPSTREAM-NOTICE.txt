@@ -1,0 +1,50 @@
+A New Word Every Day
+Copyright Luke F. Walton.
+
+--------------------------------------------------------------------------------
+English word list (WordOfTheDay/Resources/words.json)
+--------------------------------------------------------------------------------
+The English word list — every headword, definition, and difficulty band — was
+written for this app and is dedicated to the PUBLIC DOMAIN under Creative
+Commons CC0 1.0. There is no third-party data in it: no frequency list, no
+licensed dictionary, no scraped text. Use it, fork it, redistribute it freely,
+no attribution required. Source of record: scripts/corpus_source.json
+(assembled by scripts/build_corpus.py).
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+--------------------------------------------------------------------------------
+Japanese word list (WordOfTheDay/Resources/words_ja.json)
+--------------------------------------------------------------------------------
+The Japanese headwords, kana readings, and JLPT-level difficulty bands
+(bands 1–5 = JLPT N5–N1) derive from Jonathan Waller's JLPT resources
+(tanos.co.uk, Creative Commons CC BY), via the community-maintained
+jamsinclair/open-anki-jlpt-decks (MIT License). The English definitions shown
+for Japanese words were written for this app. Source of record:
+scripts/corpus_source_ja.json (assembled by scripts/build_corpus.py --lang ja).
+  https://www.tanos.co.uk/jlpt/
+  https://github.com/jamsinclair/open-anki-jlpt-decks
+  https://creativecommons.org/licenses/by/4.0/
+
+--------------------------------------------------------------------------------
+Typefaces (bundled variable fonts, fetched by scripts/fetch_fonts.sh)
+--------------------------------------------------------------------------------
+Each is licensed under the SIL Open Font License, Version 1.1
+(see WordOfTheDay/Resources/Fonts/OFL.txt):
+
+  Fraunces        — © The Fraunces Project Authors (Undercase Type)
+  Literata        — © The Literata Project Authors
+  Newsreader      — © The Newsreader Project Authors (Production Type)
+  Source Serif 4  — © Adobe (Source Serif 4 Project Authors)
+  Inter           — © The Inter Project Authors (Rasmus Andersson)
+  Source Sans 3   — © Adobe (Source Sans 3 Project Authors)
+  Recursive       — © The Recursive Project Authors (Arrow Type)
+
+--------------------------------------------------------------------------------
+Spaced repetition (in-app practice)
+--------------------------------------------------------------------------------
+In-app review scheduling uses the FSRS-6 algorithm, ported into this app from
+open-spaced-repetition/py-fsrs (MIT License) — re-implemented in
+WordOfTheDay/Features/Practice/ReviewEngine.swift, not linked as a dependency. It
+runs entirely on-device; no review data leaves the phone. Anki's own AGPL code is
+never used; the Anki export is plain CSV that Anki imports natively.
+  https://github.com/open-spaced-repetition/swift-fsrs

@@ -552,6 +552,12 @@ final class AppModel: ObservableObject {
         if args.contains("-UITestSkipOnboarding") {
             store.onboardingComplete = true
             store.setBand(2, for: .english)
+            if args.contains("-UITestBilingual") {
+                store.enabledLanguages = [.english, .japanese]
+            }
+            if args.contains("-UITestCrimson") {
+                store.theme = .init(typeface: .newsreader, palette: .lexuneCrimson)
+            }
         }
     }
 

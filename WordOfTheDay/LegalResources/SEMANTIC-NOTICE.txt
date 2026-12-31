@@ -1,0 +1,11 @@
+Lexūne modified semantic encoder and derived dictionary index.
+
+Model: sentence-transformers/all-MiniLM-L6-v2
+Revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+License: Apache-2.0, with inherited MIT notices for nreimers and Microsoft MiniLM.
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
+Changes by lūtera: Core ML conversion, FP16, 96-token fixed input, finite attention mask, JSON WordPiece vocabulary. The upstream model and tokenizer remain separate from the dictionary-derived compact index.
+
+Lexūne's applicable rights in index.json, vectors.int8 and scales.f32 are licensed under CC BY-SA 4.0; underlying dictionary provenance and original license terms remain intact. See LegalResources/ATTRIBUTIONS.txt, Apache-2.0.txt, MINILM-UPSTREAM-MIT.txt, OEWN-2025-LICENSE.txt, WNDB-LICENSE.txt, WORDFREQ-3.1.1-NOTICE.txt and CC-BY-SA-4.0.txt.
+https://creativecommons.org/licenses/by-sa/4.0/

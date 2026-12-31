@@ -34,8 +34,10 @@ fallbacks remain supported in source; physical-device testing is still needed.
 
 The reproducible development dictionary contains **16,615 English entries**
 (1,615 curated seeds and 15,000 dictionary-only candidates). The separate
-Japanese seed corpus is also retained. Current meaning search is lexical;
-true semantic retrieval is a roadmap item, not a shipped feature.
+Japanese seed corpus is also retained. The development device-preview
+branch combines the validated bookshelf gestures with optional, offline
+hybrid semantic retrieval. Ordinary builds without generated semantic
+assets use lexical matching; the integrated preview is not a public release.
 
 [Roadmap](LEXUNE.md) · [Design](DESIGN.md) · [Explore](docs/EXPLORE.md) · [Actions](https://github.com/xaniess/lexune/actions)
 
@@ -59,12 +61,15 @@ The app and widget must share the same registered App Group.
 
 Public CI runs simulator tests and exports visual-review screenshots. The
 generated dictionary stays on the runner. The device workflow can validate
-compilation and packaging, but public IPA downloads are paused pending data
-licensing review. No signed device release is currently provided.
+compilation and packaging. The combined device-preview preflight may publish
+an extractable, ad-hoc-signed preview IPA only after its tests and bundled
+license verification pass. See [device preview](docs/DEVICE_PREVIEW.md) and
+[publication review](docs/PUBLICATION.md). No Apple-signed device release is
+currently provided.
 
 ## Roadmap
 
-- Offline semantic search for meanings, feelings and thoughts
+- Validate offline semantic search for meanings, feelings and thoughts on a physical device
 - More rare vocabulary with auditable provenance
 - A shared uniqueness preference across discovery surfaces
 - Physical iPhone and widget testing
@@ -77,7 +82,8 @@ by Luke F. Walton (MIT). Preserve its copyright and attribution.
 
 Application source is covered by [LICENSE](LICENSE). Vocabulary, fonts and
 other third-party resources have separate terms; see [NOTICE](NOTICE),
-[the dictionary notice](WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt)
+[the dictionary notice](WordOfTheDay/LexiconResources/LEXICON-NOTICE.txt),
+[full bundled credits](WordOfTheDay/LegalResources/ATTRIBUTIONS.txt)
 and [publication status](docs/PUBLICATION.md). Public source visibility is
 not a blanket license for every generated data artifact.
 

@@ -96,3 +96,10 @@ WordOfTheDay/LexiconResources/*.sqlite
 *.jks
 *.keystore
 *.xcarchive/
+
+# Isolated semantic conversion environment
+.coreml-venv/
+
+
+# Optional generated semantic assets; never add weights or vectors to Git.
+WordOfTheDay/SemanticResources/

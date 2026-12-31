@@ -1,0 +1,1 @@
+Experiment 007: validate native text-to-hybrid retrieval with the verified finite-mask FP16 encoder, compact index, generated dictionary, and 34 reference ranking cases; repair original-mask FP32 control shell invocation.

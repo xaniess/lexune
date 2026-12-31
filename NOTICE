@@ -48,3 +48,15 @@ WordOfTheDay/Features/Practice/ReviewEngine.swift, not linked as a dependency. I
 runs entirely on-device; no review data leaves the phone. Anki's own AGPL code is
 never used; the Anki export is plain CSV that Anki imports natively.
   https://github.com/open-spaced-repetition/swift-fsrs
+
+--------------------------------------------------------------------------------
+Lexūne additions and generated resources
+--------------------------------------------------------------------------------
+The root MIT license applies to application code, not every bundled asset.
+See WordOfTheDay/LegalResources/ATTRIBUTIONS.txt, the full accompanying license
+texts and the pinned-resource manifest. Lexūne's applicable rights in its
+assembled dictionary and dictionary-derived compact search index are licensed
+CC BY-SA 4.0; individual source materials retain their original terms. The
+modified MiniLM encoder and tokenizer retain Apache 2.0 / inherited MIT terms.
+Unmodified fonts remain OFL 1.1. See docs/PUBLICATION.md for scope and the
+public-preview publication gate.
