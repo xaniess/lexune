@@ -8,9 +8,9 @@ import SwiftUI
 struct WordWidgetBundle: WidgetBundle {
     var body: some Widget {
         WordWidget()
-        DiagnosticWidget(stage: .runtime)
-        DiagnosticWidget(stage: .storage)
-        DiagnosticWidget(stage: .words)
+        RuntimeCheckWidget()
+        StorageCheckWidget()
+        WordsCheckWidget()
     }
 }
 
@@ -91,25 +91,42 @@ private struct DiagnosticProvider: TimelineProvider {
     }
 }
 
-private struct DiagnosticWidget: Widget {
-    let stage: DiagnosticStage
-
+// Widget requires init(). Each diagnostic has a fixed stage and a distinct
+// kind, so no instance configuration is needed to construct it.
+private struct RuntimeCheckWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: stage.kind, provider: DiagnosticProvider(stage: stage)) { entry in
-            VStack(alignment: .leading, spacing: 6) {
-                Text(stage.title).font(.caption2)
-                Text(entry.headline).font(.headline)
-                Text(entry.detail).font(.caption)
-                if entry.isLive {
-                    Text(entry.date, style: .time).font(.caption2)
-                }
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .containerBackground(for: .widget) { Color.black }
-        }
-        .configurationDisplayName(stage.title)
-        .description("Temporary diagnostic for the device preview.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        diagnosticConfiguration(for: .runtime)
     }
+}
+
+private struct StorageCheckWidget: Widget {
+    var body: some WidgetConfiguration {
+        diagnosticConfiguration(for: .storage)
+    }
+}
+
+private struct WordsCheckWidget: Widget {
+    var body: some WidgetConfiguration {
+        diagnosticConfiguration(for: .words)
+    }
+}
+
+@MainActor
+private func diagnosticConfiguration(for stage: DiagnosticStage) -> some WidgetConfiguration {
+    StaticConfiguration(kind: stage.kind, provider: DiagnosticProvider(stage: stage)) { entry in
+        VStack(alignment: .leading, spacing: 6) {
+            Text(stage.title).font(.caption2)
+            Text(entry.headline).font(.headline)
+            Text(entry.detail).font(.caption)
+            if entry.isLive {
+                Text(entry.date, style: .time).font(.caption2)
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .containerBackground(for: .widget) { Color.black }
+    }
+    .configurationDisplayName(stage.title)
+    .description("Temporary diagnostic for the device preview.")
+    .supportedFamilies([.systemSmall, .systemMedium])
 }
