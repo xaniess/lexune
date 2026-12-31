@@ -1,1 +1,1 @@
-Combined 0.0.8 preflight: isolated static WidgetKit runtime, extension App Group and word timeline probes; preserve normal widget and all native/license/package gates.
+0.0.8 diagnostic compile repair: use three independently initializable fixed-stage widgets, preserve original widget, and run all native/license/package gates.
